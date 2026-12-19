@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#17110d">
-<meta name="app-version" content="2026-12-19 v1.1">
+<meta name="app-version" content="2026-12-19 v1.2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>The Path Tracker</title>
@@ -68,12 +68,21 @@ textarea{min-height:90px}
 .cal .c.jr::after{right:0}.cal .c.jl::before{left:0}
 .stats{display:flex;gap:10px}.stats div{flex:1;text-align:center;background:var(--card);border-radius:12px;padding:10px}
 .stats b{display:block;font-size:1.4rem;color:var(--ac)}
-.pinwrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;background:#0f0a07}
-.pinwrap img.hero{width:100%;max-width:640px;display:block}
-.pinline{text-align:center;padding:12px 16px;color:#e8d3a8;font-size:1.05rem}
-.dots{height:26px;text-align:center;letter-spacing:8px;font-size:1.3rem;color:var(--ac)}
-.pad3{display:grid;grid-template-columns:repeat(3,76px);gap:10px;margin:10px 0 24px}
-.pad3 button{height:56px;font-size:1.3rem;border-radius:16px}
+.pinwrap{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;background:radial-gradient(ellipse at 50% 0,#2b1c10,#0f0a07 72%)}
+.pinhero{position:relative;width:100%;max-width:640px;height:min(32vh,66vw);overflow:hidden;flex:none}
+.pinhero .bgi{position:absolute;inset:-24px;background:url(devaru.jpg) center/cover;filter:blur(20px) brightness(.45)}
+.pinhero img{position:absolute;left:0;top:50%;transform:translateY(-50%);width:100%;display:block}
+.pinhero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(transparent,#0f0a07)}
+.pinline{text-align:center;padding:10px 16px 2px;color:#e8d3a8;font-size:1.12rem;letter-spacing:.4px;flex:none}
+.pinbot{margin-top:auto;width:100%;display:flex;flex-direction:column;align-items:center;padding-bottom:max(22px,env(safe-area-inset-bottom))}
+.dots{height:30px;text-align:center;letter-spacing:10px;font-size:1.4rem;color:var(--ac)}
+.pad3{--k:min(80px,10vh);display:grid;grid-template-columns:repeat(3,var(--k));gap:min(16px,1.8vh) min(26px,6vw);margin:6px 0 4px;justify-content:center}
+.pad3 button{width:var(--k);height:var(--k);padding:0;border-radius:50%;font-size:calc(var(--k)*.42);font-weight:300;color:#f3e2bf;background:rgba(217,164,65,.07);border:1px solid #6a4d2a}
+.pad3 button:active{background:rgba(217,164,65,.25)}
+.pad3 button.pri{background:var(--ac);color:#17110d;border-color:var(--ac);font-weight:600;font-size:calc(var(--k)*.3)}
+.wkgrid .item .st{display:flex;gap:3px}
+.wkgrid .dh{display:flex;gap:3px}.wkgrid .dh span{width:27px;text-align:center;font-size:.7rem;color:var(--mu);line-height:1.1}
+.circ.big2{width:38px;height:38px}
 .err{color:#e58a6a;min-height:22px;text-align:center}
 .strip2{position:relative;border-radius:14px;overflow:hidden;margin:10px 0;cursor:pointer;min-height:64px;display:flex;align-items:center;justify-content:center;text-align:center}
 .strip2 .bg{position:absolute;inset:-10px;background-size:cover;background-position:center;filter:blur(7px) brightness(.55)}
@@ -107,7 +116,7 @@ function pd(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2],12)}
 function addD(s,n){var d=pd(s);d.setDate(d.getDate()+n);return ymd(d)}
 function diffD(a,b){return Math.round((pd(a)-pd(b))/86400000)}
 function derive(ev,items){
-  var D={tick:{},hour:{},note:{},rem:{},details:{},nums:{},mc:{},mb:{},reason:{},start:null};
+  var D={tick:{},hour:{},note:{},rem:{},details:{},nums:{},mc:{},mb:{},reason:{},lvl:{},start:null,ms:''};
   ev.forEach(function(e){
     var date=e[1],kind=e[2],key=e[3],val=e[4],ex=e[5];
     if(!D.start||date<D.start)D.start=date;
@@ -120,7 +129,9 @@ function derive(ev,items){
     }
     else if(kind==='num'){(D.nums[date]=D.nums[date]||{})[key]=val}
     else if(kind==='reason'){D.reason[key]=val}
+    else if(kind==='level'){D.lvl[key]={days:+val,why:ex||''}}
     else if(kind==='mandala'){
+      if(!D.ms||date<D.ms)D.ms=date;
       if(key==='count'){D.mc[date]=true;delete D.mb[date]}
       else if(key==='undo'){delete D.mc[date]}
       else if(key==='break'){D.mb[date]=ex||'';delete D.mc[date]}
@@ -140,9 +151,17 @@ function mCheck(D,items,d){
   var h=D.hour[d];if(h&&h>'04:10')issues.push('wake time is after 4:10 ('+h+')');
   return issues;
 }
+function mstart(D,items){
+  var s=D.ms||'',ch=chainItems(items);
+  Object.keys(D.tick).forEach(function(d){
+    var n=ch.filter(function(i){return D.tick[d][i.key]}).length;
+    if(n>=5&&(!s||d<s))s=d;
+  });
+  return s;
+}
 function pending(D,items,today){
-  var out=[];if(!D.start)return out;
-  var from=D.start;var w=addD(today,-7);if(w>from)from=w;
+  var out=[],st=mstart(D,items);if(!st)return out;
+  var from=st;var w=addD(today,-7);if(w>from)from=w;
   for(var d=from;d<today;d=addD(d,1)){
     if(D.mc[d]||D.mb[d]||D.reason[d]!==undefined)continue;
     var t=D.tick[d]||{},miss=chainItems(items).some(function(i){return !t[i.key]});
@@ -159,6 +178,22 @@ function streaks(D,key,today){
   ds.forEach(function(x){run=(prev&&addD(prev,1)===x)?run+1:1;if(run>best)best=run;prev=x});
   return {cur:cur,best:best,set:set};
 }
+function wakeOk(D,d,lim){return !!(D.tick[d]&&D.tick[d].wake&&(!D.hour[d]||D.hour[d]<=lim))}
+function treeState(D,today,lim,total){
+  lim=lim||'04:10';total=total||192;
+  var days=Object.keys(D.mc).concat(Object.keys(D.mb)).sort();
+  var rd=runDays(D);
+  if(!days.length)return {n:0,seed:false,done:false,rd:0,wakeRun:0};
+  var run=0,cd='';
+  days.forEach(function(d){if(D.mb[d]!==undefined&&!D.mc[d])run=0;else if(D.mc[d])run++;if(!cd&&run>=total)cd=d});
+  if(!cd)return {n:rd,seed:false,done:false,rd:rd,wakeRun:0};
+  var gap=0,seed=false,wr=0,y=addD(today,-1);
+  for(var d=addD(cd,1);d<=y;d=addD(d,1)){
+    if(wakeOk(D,d,lim)){gap=0;wr++;if(seed&&wr>=48){seed=false;wr=0}}
+    else{gap++;wr=0;if(gap>=30)seed=true}
+  }
+  return {n:seed?0:total,seed:seed,done:true,rd:rd,wakeRun:wr,gap:gap};
+}
 function nextSched(sched,doneFn,nowMin){
   var c=sched.filter(function(s){return !doneFn(s.item)}).sort(function(a,b){return a.minute-b.minute});
   if(!c.length)return {now:null,next:null};
@@ -169,7 +204,7 @@ function nextSched(sched,doneFn,nowMin){
 //CORE-END
 
 var S={mode:'boot',tab:'daily',nav:[],tok:'',jtok:'',items:[],lib:[],lm:{},levels:[],sched:[],events:[],today:'',view:'',D:{tick:{},hour:{},note:{},rem:{},details:{},nums:{},mc:{},mb:{},reason:{}},
-  status:'',pin:{val:'',err:'',kind:'app'},open:{},rsel:{},rtext:'',reasonText:'',overlay:null,jobNotes:null,jobForm:null,qs:'',addStep:0,mnote:'',month:null,outbox:[],flushing:false,msg:''};
+  status:'',pin:{val:'',err:'',kind:'app'},open:{},rsel:{},rtext:'',reasonText:'',overlay:null,jobNotes:null,jobForm:null,qs:'',addStep:0,mnote:'',month:null,outbox:[],flushing:false,msg:'',wk:0,ext:''};
 var NIS='Niścala-tattve Jīvanmuktiḥ';
 var NISM='Unwavering steadiness of mind, focus, and purpose towards our vision or goal which leads directly to ultimate liberation while still living.';
 var REM=[['sleep','Sleep'],['wake','Waking'],['day','Day'],['grat','Gratitude'],['improve','Improve']];
@@ -240,15 +275,15 @@ function libList(tab,group){return S.lib.filter(function(l){return l.tab===tab&&
 function lb(k){return S.lm[k]?S.lm[k].body:''}
 function dlabel(d){var x=pd(d),n=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][x.getDay()],mo=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][x.getMonth()];return (d===S.today?'Today · ':'')+n+' '+x.getDate()+' '+mo}
 function tierCls(t){return t==='Deep core'?'t1':t==='Core'?'t2':'t3'}
-function treeSvg(n){
-  var st=Math.min(n/192,1),s='<svg viewBox="0 0 160 150" class="tree"><ellipse cx="80" cy="138" rx="50" ry="5" fill="#2b1f16"/>';
+function treeSvg(n,tot){
+  tot=tot||192;var st=Math.min(n/tot,1),s='<svg viewBox="0 0 160 150" class="tree"><ellipse cx="80" cy="138" rx="50" ry="5" fill="#2b1f16"/>';
   if(n===0)return s+'<ellipse cx="80" cy="132" rx="7" ry="4.5" fill="#d9a441"/></svg>';
   var h=16+84*st,w=3+7*st;
   s+='<rect x="'+(80-w/2)+'" y="'+(136-h)+'" width="'+w+'" height="'+h+'" rx="2" fill="#6b4a2e"/>';
   var cnt=Math.floor(n/3)+4,R=10+44*st,cy=136-h;
   for(var i=0;i<cnt;i++){var a=i*2.399963,r=R*Math.sqrt((i+.5)/cnt);
     s+='<circle cx="'+(80+r*Math.cos(a)).toFixed(1)+'" cy="'+(cy+r*Math.sin(a)*.8).toFixed(1)+'" r="'+(5+4*st).toFixed(1)+'" fill="'+(i%3?'#5f8f4a':'#74a35a')+'"/>'}
-  if(n>=192)for(var j=0;j<9;j++){var b=j*2.1+.5,q=R*.9*Math.sqrt((j+.5)/9);
+  if(n>=tot)for(var j=0;j<9;j++){var b=j*2.1+.5,q=R*.9*Math.sqrt((j+.5)/9);
     s+='<circle cx="'+(80+q*Math.cos(b)).toFixed(1)+'" cy="'+(cy+q*Math.sin(b)*.8).toFixed(1)+'" r="3.2" fill="#f0a6b8"/>'}
   return s+'</svg>';
 }
@@ -261,7 +296,7 @@ function pinPad(){
   k+='<button data-act="key" data-v="back">⌫</button><button data-act="key" data-v="0">0</button><button class="pri" data-act="key" data-v="ok">OK</button>';
   return '<div class="dots">'+'●'.repeat(S.pin.val.length)+'</div><div class="err">'+esc(S.pin.err)+'</div><div class="pad3">'+k+'</div>';
 }
-function vPin(){return '<div class="pinwrap"><img class="hero" src="devaru.jpg" alt=""><div class="pinline">'+esc(NIS)+'</div>'+pinPad()+'</div>'}
+function vPin(){return '<div class="pinwrap"><div class="pinhero"><div class="bgi"></div><img src="devaru.jpg" alt=""></div><div class="pinline">'+esc(NIS)+'</div><div class="pinbot">'+pinPad()+'</div></div>'}
 function vTop(title,back){
   return '<div class="top">'+(back?'<button class="ic" data-act="back">‹</button>':'')+'<div class="ttl">'+esc(title)+'</div><span class="chip" id="chip">'+esc(S.status)+'</span><button class="ic" data-act="search">⌕</button></div>';
 }
@@ -287,8 +322,12 @@ function vDaily(){
   h+='<div class="pad">';
   if(pend.length&&d>=S.today){
     var m=pend[0];
-    return h+'<div class="warn"><b>What happened on '+esc(dlabel(m))+'?</b><p class="small">One or more fixed items were not ticked that day. Write what happened, in your own words. New entries open after this.</p>'+
-      '<textarea id="rsn" placeholder="What happened…">'+esc(S.reasonText)+'</textarea><p><button class="pri" data-act="reason" data-d="'+m+'">Save</button></p></div></div>'+bar();
+    return h+'<div class="warn"><b>What happened on '+esc(dlabel(m))+'?</b><p class="small">One or more fixed items were not ticked that day. Write what happened, in your own words.</p>'+
+      '<textarea id="rsn" placeholder="What happened…">'+esc(S.reasonText)+'</textarea>'+
+      '<p><button class="pri" data-act="reason" data-d="'+m+'">Save</button></p>'+
+      (pend.length>1?'<p><button class="sm" data-act="reasonall">Same reason for all '+pend.length+' days</button></p>':'')+
+      '<p class="small muted">If you did the practices and only forgot to tick, open that day and tick them.</p>'+
+      '<p><button class="sm" data-act="gotoday" data-d="'+m+'">Open '+esc(dlabel(m))+' to tick</button></p></div></div>'+bar();
   }
   h+='<div class="datebar"><button class="sm" data-act="dnav" data-v="-1">‹</button><div class="d">'+esc(dlabel(d))+'</div><button class="sm" data-act="dnav" data-v="1">›</button></div>';
   var y=addD(S.today,-1),ys='';
@@ -296,11 +335,10 @@ function vDaily(){
   var wk=libList('wake','');
   if(wk.length)h+='<div class="tile" data-act="list" data-tab="wake" data-g="" data-t="How do I wake at 4:00?"><b>How do I wake at 4:00?</b> <span class="muted">›</span></div>';
   if(lb('touches-line'))h+='<p class="touch" data-act="list" data-tab="wake" data-g="" data-t="How do I wake at 4:00?"><i>'+esc(lb('touches-line').replace(/\*/g,''))+'</i></p>';
-  var days=[];for(var i=6;i>=0;i--)days.push(addD(d,-i));
-  h+='<div class="hdr"><div class="nm"></div><div class="st">'+days.map(function(x){return '<span>'+['S','M','T','W','T','F','S'][pd(x).getDay()]+'</span>'}).join('')+'</div><div class="sp"></div></div>';
   S.items.forEach(function(it){
-    h+='<div class="item"><div class="nm" style="cursor:pointer" data-act="item" data-k="'+it.key+'">'+esc(it.name)+'</div><div class="strip">'+
-      days.map(function(x){var on=D.tick[x]&&D.tick[x][it.key];return '<button class="circ '+tierCls(it.tier)+(on?' on':'')+(x===d?' sel':'')+'" data-act="tick" data-k="'+it.key+'" data-d="'+x+'"></button>'}).join('')+'</div>'+
+    var on=D.tick[d]&&D.tick[d][it.key];
+    h+='<div class="item"><div class="nm" style="cursor:pointer" data-act="item" data-k="'+it.key+'">'+esc(it.name)+'</div>'+
+      '<button class="circ big2 '+tierCls(it.tier)+(on?' on':'')+'" data-act="tick" data-k="'+it.key+'" data-d="'+d+'"></button>'+
       '<button class="nb'+((D.note[d]&&D.note[d][it.key])?' has':'')+'" data-act="note" data-k="'+it.key+'">✎</button></div>';
     if(it.key==='wake'){
       var hr=D.hour[d]||'';
@@ -356,8 +394,8 @@ function vItem(k){
     '<div class="datebar" style="margin-top:14px"><button class="sm" data-act="mnav" data-v="-1">‹</button><div class="d">'+nm+' '+p[0]+'</div><button class="sm" data-act="mnav" data-v="1">›</button></div><div class="cal">'+cells+'</div></div>';
 }
 function vPath(){
-  var rd=runDays(S.D),lv=S.levels[0],h=vTop('Path')+'<div class="pad">'+photoStrip();
-  h+='<div class="card ctr"><div class="muted small">You are here</div><h3>'+(lv?esc(lv.name):'')+'</h3>'+treeSvg(rd)+'<div>Mandala day <b>'+rd+'</b>'+(lv&&lv.days?' of '+lv.days:'')+'</div></div>';
+  var rd=runDays(S.D),lv=S.levels[0],tot=lv&&lv.days?lvDays(lv):192,ts=treeState(S.D,S.today,'04:10',tot),h=vTop('Path')+'<div class="pad">'+photoStrip();
+  h+='<div class="card ctr"><div class="muted small">You are here</div><h3>'+(lv?esc(lv.name):'')+'</h3>'+treeSvg(ts.n,tot)+(ts.seed?'<div>The tree is a seed again. Once you did it, once the tree grew, you can do it again.<br>Waking at 4:00: <b>'+ts.wakeRun+'</b> of 48 days brings it back.</div>':'<div>Mandala day <b>'+rd+'</b>'+(lv&&lv.days?' of '+tot:'')+'</div>')+'</div>'+completeCard();
   libList('path','').forEach(function(l){h+='<div class="card tap" data-act="open" data-k="'+l.key+'"><span>'+esc(l.title)+'</span><span class="muted">›</span></div>'});
   return h+'</div>'+bar();
 }
@@ -373,7 +411,7 @@ function vSteady(){
 }
 function vMind(){
   var h=vTop('Mind')+'<div class="pad">';
-  [['eim','Establishing in Mind'],['visual','Visualization'],['clarity','Clarity']].forEach(function(x){
+  [['eim','Establishing in Mind'],['visual','Visualization'],['clarity','Clarity'],['notes','My own words']].forEach(function(x){
     h+='<div class="card tap" data-act="list" data-tab="mind" data-g="'+x[0]+'" data-t="'+x[1]+'"><span>'+x[1]+'</span><span class="muted">›</span></div>'});
   return h+'</div>'+bar();
 }
@@ -384,14 +422,37 @@ function vMore(){
   return h+'<p class="muted small ctr">v'+esc(document.querySelector('meta[name=app-version]').content)+'</p></div>'+bar();
 }
 function vDash(){
-  var h=vTop('Dashboard',true)+'<div class="pad"><div class="hdr"><div class="nm"></div><div style="width:60px;text-align:center">now</div><div style="width:60px;text-align:center">best</div></div>';
-  S.items.forEach(function(it){var s=streaks(S.D,it.key,S.today);h+='<div class="item"><div class="nm" style="cursor:pointer" data-act="item" data-k="'+it.key+'">'+esc(it.name)+'</div><div style="width:60px;text-align:center">'+s.cur+'</div><div style="width:60px;text-align:center" class="muted">'+s.best+'</div></div>'});
+  var D=S.D,end=addD(S.today,-7*S.wk),days=[];for(var i=6;i>=0;i--)days.push(addD(end,-i));
+  var h=vTop('Dashboard',true)+'<div class="pad"><div class="datebar"><button class="sm" data-act="wnav" data-v="1">‹</button><div class="d">Week of '+esc(dlabel(days[0]).replace('Today · ',''))+' – '+esc(dlabel(days[6]).replace('Today · ',''))+'</div><button class="sm" data-act="wnav" data-v="-1">›</button></div>';
+  h+='<div class="wkgrid"><div class="hdr"><div class="nm"></div><div class="dh">'+days.map(function(x){return '<span>'+['S','M','T','W','T','F','S'][pd(x).getDay()]+'<br>'+pd(x).getDate()+'</span>'}).join('')+'</div></div>';
+  S.items.forEach(function(it){
+    h+='<div class="item"><div class="nm" style="cursor:pointer" data-act="item" data-k="'+it.key+'">'+esc(it.name)+'</div><div class="st">'+
+      days.map(function(x){var on=D.tick[x]&&D.tick[x][it.key];return '<button class="circ '+tierCls(it.tier)+(on?' on':'')+'" data-act="tick" data-k="'+it.key+'" data-d="'+x+'"></button>'}).join('')+'</div></div>';
+  });
+  h+='</div><p class="small muted">Tap a name to see its whole month.</p>';
+  h+='<h3>Streaks</h3><div class="hdr"><div class="nm"></div><div style="width:60px;text-align:center">now</div><div style="width:60px;text-align:center">best</div></div>';
+  S.items.forEach(function(it){var s=streaks(D,it.key,S.today);h+='<div class="item"><div class="nm" style="cursor:pointer" data-act="item" data-k="'+it.key+'">'+esc(it.name)+'</div><div style="width:60px;text-align:center">'+s.cur+'</div><div style="width:60px;text-align:center" class="muted">'+s.best+'</div></div>'});
   return h+'</div>';
 }
+function lvDays(l){var o=S.D.lvl&&S.D.lvl[l.key];return o&&o.days?o.days:l.days}
+function completeCard(){
+  var lv=S.levels[0];if(!lv||!lv.days)return '';
+  var ts=treeState(S.D,S.today,'04:10',lvDays(lv));if(!ts.done)return '';
+  return '<div class="card ctr"><h3>Level complete</h3>'+md(lb('level-complete')||'You completed this level. Do not relax too much. The next chapter opens.')+'</div>'+(lb('reminders')?'<div class="card">'+md(lb('reminders'))+'</div>':'');
+}
 function vLevels(){
-  var rd=runDays(S.D),h=vTop('Levels',true)+'<div class="pad">';
-  S.levels.forEach(function(l,i){h+='<div class="card"><b>'+esc(l.name)+'</b><div class="muted small">'+(l.mandala?'Mandala':'Regular')+(l.days?' · '+l.days+' days':'')+(i===0?' · now: day '+rd:'')+'</div>'+(l.note?'<div class="small">'+esc(l.note)+'</div>':'')+'</div>'});
-  if(lb('reminders'))h+='<div class="card">'+md(lb('reminders'))+'</div>';
+  var rd=runDays(S.D),h=vTop('Levels',true)+'<div class="pad">'+completeCard();
+  S.levels.forEach(function(l,i){
+    var dd=lvDays(l),o=S.D.lvl&&S.D.lvl[l.key];
+    h+='<div class="card"><b>'+esc(l.name)+'</b><div class="muted small">'+(l.mandala?'Mandala':'Regular')+(dd?' · '+dd+' days':'')+(i===0?' · now: day '+rd:'')+'</div>'+(l.note?'<div class="small">'+esc(l.note)+'</div>':'')+
+      (o&&o.why?'<div class="small muted">Extended to '+o.days+' days. Reason: '+esc(o.why)+'</div>':'');
+    if(dd){
+      if(S.ext===l.key)h+='<p class="small muted" style="margin-bottom:2px">New number of days</p><input type="number" inputmode="numeric" id="extd" value="'+dd+'"><p class="small muted" style="margin-bottom:2px">Reason (required)</p><textarea id="extw"></textarea><p><button class="pri sm" data-act="extsave" data-k="'+l.key+'">Save</button> <button class="sm" data-act="extcancel">Cancel</button></p>';
+      else h+='<p><button class="sm" data-act="ext" data-k="'+l.key+'">Extend deadline</button></p>';
+    }
+    h+='</div>';
+  });
+  if(!completeCard()&&lb('reminders'))h+='<div class="card">'+md(lb('reminders'))+'</div>';
   return h+'</div>';
 }
 function vAdd(){
@@ -486,6 +547,15 @@ document.addEventListener('click',function(e){
   if(act==='note'){S.keepScroll=sy;S.open[k]=!S.open[k];return render()}
   if(act==='savenote'){S.keepScroll=sy;var ta=document.querySelector('#nt[data-k="'+k+'"]');ev('note',k,ta.value);S.open[k]=false;return render()}
   if(act==='reason'){var tx=($('#rsn').value||'').trim();if(!tx)return;S.reasonText='';ev('reason',d,tx,'',S.today);return render()}
+  if(act==='reasonall'){var tx2=($('#rsn').value||'').trim();if(!tx2)return;S.reasonText='';pending(S.D,S.items,S.today).forEach(function(x){ev('reason',x,tx2,'',S.today)});return render()}
+  if(act==='gotoday'){S.view=d;S.rsel={};S.rtext='';return render()}
+  if(act==='wnav'){S.wk=Math.max(0,S.wk+(+v));return render()}
+  if(act==='ext'){S.ext=k;return render()}
+  if(act==='extcancel'){S.ext='';return render()}
+  if(act==='extsave'){var nd2=parseInt(($('#extd').value||'0'),10),why=($('#extw').value||'').trim(),l0=S.levels.filter(function(x){return x.key===k})[0];
+    if(!nd2||nd2<=lvDays(l0)){$('#extd').focus();return}
+    if(!why){$('#extw').focus();return}
+    ev('level',k,String(nd2),why,S.today);S.ext='';return render()}
   if(act==='rbox'){S.keepScroll=sy;var s=t.getAttribute('data-s'),b=t.getAttribute('data-b'),a=S.rsel[s]=S.rsel[s]||[],i=a.indexOf(b);if(i>=0)a.splice(i,1);else a.push(b);return render()}
   if(act==='rsave'){S.keepScroll=sy;var txt=($('#rt').value||'').trim(),n=0;
     Object.keys(S.rsel).forEach(function(s){if(S.rsel[s].length){ev('remark',s,S.rsel[s].join('|'));n++}});
