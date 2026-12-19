@@ -1,6 +1,6 @@
 // The Path Tracker - backend (Apps Script). No IDs, PINs or personal text live in this file.
 // Script Properties hold: SHEET_ID, APP_PIN, JOB_PIN (and SESSION_SECRET, made automatically).
-var APP_VERSION = '2026-12-19 v1.0';
+var APP_VERSION = '2026-12-19 v1.1';
 
 var TABS = {
   Log:      ['Saved at', 'Date', 'Kind', 'Key', 'Value', 'Extra', 'Cid'],
