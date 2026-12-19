@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<style>
+  body{margin:0;font-family:system-ui,sans-serif;background:#1b1612;color:#f1e6d3;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
+  button{font-size:20px;padding:16px 28px;border:0;border-radius:14px;background:#d9a441;color:#1b1612}
+  #msg{margin-top:20px;min-height:24px}
+</style>
+</head>
+<body>
+<div>
+  <h2>The Path Tracker</h2>
+  <p>Connection test</p>
+  <button onclick="go()">Save a test row</button>
+  <div id="msg"></div>
+</div>
+<script>
+function go(){
+  var m=document.getElementById('msg'); m.textContent='Saving...';
+  google.script.run
+    .withSuccessHandler(function(t){m.textContent=t+' \u2713';})
+    .withFailureHandler(function(e){m.textContent='Failed: '+e.message;})
+    .saveTest();
+}
+</script>
+</body>
+</html>

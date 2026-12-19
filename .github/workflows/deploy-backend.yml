@@ -1,0 +1,42 @@
+name: Deploy backend
+on:
+  push:
+    branches: [main]
+    paths: ['backend/**']
+  workflow_dispatch:
+concurrency: backend-deploy
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLASPRC: ${{ secrets.CLASPRC_JSON }}
+      DEPLOYMENT_ID: ${{ secrets.DEPLOYMENT_ID }}
+      SCRIPT_ID: ${{ secrets.SCRIPT_ID }}
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Guard
+        run: |
+          if [ -z "$CLASPRC" ] || [ -z "$DEPLOYMENT_ID" ] || [ -z "$SCRIPT_ID" ]; then
+            echo "Secrets are not saved yet. Nothing deployed."; echo "SKIP=1" >> $GITHUB_ENV
+          fi
+        working-directory: .
+      - uses: actions/checkout@v4
+        if: env.SKIP != '1'
+      - uses: actions/setup-node@v4
+        if: env.SKIP != '1'
+        with:
+          node-version: 20
+      - name: Install clasp and sign in
+        if: env.SKIP != '1'
+        run: |
+          npm install -g @google/clasp@2.4.2
+          printf '%s' "$CLASPRC" > ~/.clasprc.json
+          printf '{"scriptId":"%s","rootDir":"."}' "$SCRIPT_ID" > .clasp.json
+      - name: Push and deploy
+        if: env.SKIP != '1'
+        run: |
+          clasp push -f
+          clasp deploy -i "$DEPLOYMENT_ID" -d "GitHub ${GITHUB_SHA::7}"
+          grep APP_VERSION Code.gs | head -1
