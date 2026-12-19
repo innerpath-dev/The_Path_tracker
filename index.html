@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17110d">
+<meta name="app-version" content="2026-12-19 v1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>The Path Tracker</title>
+<style>
+:root{--bg:#17110d;--card:#241a14;--card2:#2d2119;--tx:#f1e6d3;--mu:#a69580;--ac:#d9a441;--ok:#8fbf7a;--ln:#3a2c22}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+#app{max-width:640px;margin:0 auto;min-height:100vh;padding-bottom:84px}
+h1,h2,h3,h4{margin:.6em 0 .3em;font-weight:600}
+h2{font-size:1.25rem}h3{font-size:1.05rem}h4{font-size:1rem;color:var(--ac)}
+p{margin:.55em 0}ul{margin:.4em 0 .4em 1.1em;padding:0}li{margin:.25em 0}
+a,.lnk{color:var(--ac);text-decoration:underline;cursor:pointer}
+button{font:inherit;color:inherit;background:var(--card2);border:1px solid var(--ln);border-radius:12px;padding:10px 14px}
+button.pri{background:var(--ac);color:#17110d;border-color:var(--ac);font-weight:600}
+button.sm{padding:6px 10px;font-size:.9rem}
+textarea,input[type=text],input[type=number],input[type=time]{width:100%;font:inherit;color:var(--tx);background:#1d150f;border:1px solid var(--ln);border-radius:10px;padding:10px}
+textarea{min-height:90px}
+.top{display:flex;align-items:center;gap:8px;padding:12px 14px;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--ln)}
+.top .ttl{flex:1;font-weight:600}
+.chip{font-size:.78rem;color:var(--mu)}
+.ic{width:38px;height:38px;padding:0;display:flex;align-items:center;justify-content:center;font-size:1.15rem}
+.pad{padding:12px 14px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:12px 14px;margin:10px 0}
+.card.tap{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.muted{color:var(--mu)}.small{font-size:.88rem}
+.tabbar{position:fixed;bottom:0;left:0;right:0;background:#120d0a;border-top:1px solid var(--ln);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+.tabbar div{display:flex;width:100%;max-width:640px}
+.tabbar button{flex:1;border:0;border-radius:0;background:none;padding:10px 2px;color:var(--mu);font-size:.82rem}
+.tabbar button.on{color:var(--ac);font-weight:600}
+.datebar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}
+.datebar .d{font-weight:600}
+.hdr,.item{display:flex;align-items:center;gap:6px}
+.hdr{padding:2px 0;color:var(--mu);font-size:.72rem}
+.hdr .nm,.item .nm{flex:1;min-width:0}
+.hdr .st{display:flex;gap:3px}.hdr .st span{width:27px;text-align:center}
+.hdr .sp{width:28px}
+.item{padding:7px 0;border-bottom:1px solid var(--ln)}
+.item .nm{font-size:.95rem;line-height:1.25}
+.strip{display:flex;gap:3px}
+.circ{width:27px;height:27px;border-radius:50%;border:2px solid #4a392b;background:none;padding:0;flex:none}
+.circ.on{background:var(--ac);border-color:var(--ac)}
+.circ.t1.on{background:#c9a24a}.circ.t2.on{background:#a98a50}.circ.t3.on{background:#8f8160}
+.circ.sel{box-shadow:0 0 0 2px #fff3 }
+.nb{width:28px;height:28px;padding:0;font-size:.85rem;border-radius:8px}
+.nb.has{border-color:var(--ac)}
+.npanel{background:var(--card);border-radius:10px;padding:10px;margin:4px 0 8px}
+.tile{background:linear-gradient(135deg,#3a2a1b,#241a14);border:1px solid #5a4126;border-radius:14px;padding:14px;margin:8px 0;cursor:pointer}
+.touch{font-style:italic;color:var(--mu);margin:6px 2px;cursor:pointer}
+.big{width:100%;padding:14px;font-size:1.05rem;margin:10px 0}
+.boxes{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.box{border:1px solid var(--ln);border-radius:12px;padding:10px 12px;background:var(--card);font-size:.95rem}
+.box.on{background:var(--ac);color:#17110d;border-color:var(--ac);font-weight:600}
+.warn{background:#3a2412;border:1px solid #7a4a1e;border-radius:12px;padding:10px 12px;margin:8px 0}
+.num{display:grid;grid-template-columns:1fr 84px;gap:6px 10px;align-items:center;margin:6px 0}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px 0;margin:10px 0}
+.cal .h{text-align:center;color:var(--mu);font-size:.75rem}
+.cal .c{position:relative;display:flex;justify-content:center;align-items:center;height:38px;font-size:.8rem;color:var(--mu)}
+.cal .c i{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;position:relative;z-index:1}
+.cal .c.on i{background:var(--ac);color:#17110d;font-weight:600}
+.cal .c.jr::after,.cal .c.jl::before{content:"";position:absolute;top:50%;height:12px;margin-top:-6px;background:var(--ac);opacity:.55;width:50%}
+.cal .c.jr::after{right:0}.cal .c.jl::before{left:0}
+.stats{display:flex;gap:10px}.stats div{flex:1;text-align:center;background:var(--card);border-radius:12px;padding:10px}
+.stats b{display:block;font-size:1.4rem;color:var(--ac)}
+.pinwrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;background:#0f0a07}
+.pinwrap img.hero{width:100%;max-width:640px;display:block}
+.pinline{text-align:center;padding:12px 16px;color:#e8d3a8;font-size:1.05rem}
+.dots{height:26px;text-align:center;letter-spacing:8px;font-size:1.3rem;color:var(--ac)}
+.pad3{display:grid;grid-template-columns:repeat(3,76px);gap:10px;margin:10px 0 24px}
+.pad3 button{height:56px;font-size:1.3rem;border-radius:16px}
+.err{color:#e58a6a;min-height:22px;text-align:center}
+.strip2{position:relative;border-radius:14px;overflow:hidden;margin:10px 0;cursor:pointer;min-height:64px;display:flex;align-items:center;justify-content:center;text-align:center}
+.strip2 .bg{position:absolute;inset:-10px;background-size:cover;background-position:center;filter:blur(7px) brightness(.55)}
+.strip2 span{position:relative;padding:16px;font-size:1.05rem;color:#f5e3bd;letter-spacing:.3px}
+.over{position:fixed;inset:0;background:#0b0705ee;z-index:20;overflow:auto}
+.over .in{max-width:640px;margin:0 auto;padding:14px}
+.tree{width:100%;max-width:240px;display:block;margin:0 auto}
+.ctr{text-align:center}
+.sr{padding:10px 0;border-bottom:1px solid var(--ln);cursor:pointer}
+details>summary{cursor:pointer;color:var(--mu);margin:8px 0}
+.rd p{margin:.7em 0}.rd h4{margin-top:1.1em}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+//CORE-START
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function inl(s){return s.replace(/\[([^\]]+)\]\(#([\w\-]+)\)/g,'<a data-act="open" data-k="$2">$1</a>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*([^*\n]+)\*/g,'<i>$1</i>')}
+function md(t){
+  return esc(t).split(/\n\n+/).map(function(b){
+    var L=b.split('\n');
+    if(L.every(function(l){return /^- /.test(l)}))return '<ul>'+L.map(function(l){return '<li>'+inl(l.slice(2))+'</li>'}).join('')+'</ul>';
+    if(/^### /.test(b))return '<h4>'+inl(b.slice(4))+'</h4>';
+    return '<p>'+inl(b).replace(/\n/g,'<br>')+'</p>';
+  }).join('');
+}
+function bullets(t){return String(t||'').split('\n').filter(function(l){return /^- /.test(l)}).map(function(l){return l.slice(2).trim()})}
+function ymd(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(x<10?'0':'')+x}
+function pd(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2],12)}
+function addD(s,n){var d=pd(s);d.setDate(d.getDate()+n);return ymd(d)}
+function diffD(a,b){return Math.round((pd(a)-pd(b))/86400000)}
+function derive(ev,items){
+  var D={tick:{},hour:{},note:{},rem:{},details:{},nums:{},mc:{},mb:{},reason:{},start:null};
+  ev.forEach(function(e){
+    var date=e[1],kind=e[2],key=e[3],val=e[4],ex=e[5];
+    if(!D.start||date<D.start)D.start=date;
+    if(kind==='tick'){(D.tick[date]=D.tick[date]||{})[key]=(val==='1')}
+    else if(kind==='hour'){D.hour[date]=val}
+    else if(kind==='note'){(D.note[date]=D.note[date]||{})[key]=val}
+    else if(kind==='remark'){
+      if(key==='details'){(D.details[date]=D.details[date]||[]).push({at:e[0],t:val})}
+      else{(D.rem[date]=D.rem[date]||{})[key]=val}
+    }
+    else if(kind==='num'){(D.nums[date]=D.nums[date]||{})[key]=val}
+    else if(kind==='reason'){D.reason[key]=val}
+    else if(kind==='mandala'){
+      if(key==='count'){D.mc[date]=true;delete D.mb[date]}
+      else if(key==='undo'){delete D.mc[date]}
+      else if(key==='break'){D.mb[date]=ex||'';delete D.mc[date]}
+      else if(key==='unbreak'){delete D.mb[date]}
+    }
+  });
+  return D;
+}
+function runDays(D){
+  var last='';Object.keys(D.mb).forEach(function(d){if(d>last)last=d});
+  return Object.keys(D.mc).filter(function(d){return d>last}).length;
+}
+function chainItems(items){return items.filter(function(i){return i.active&&i.chain})}
+function mCheck(D,items,d){
+  var issues=[],t=D.tick[d]||{};
+  chainItems(items).forEach(function(i){if(!t[i.key])issues.push(i.name+' is not ticked')});
+  var h=D.hour[d];if(h&&h>'04:10')issues.push('wake time is after 4:10 ('+h+')');
+  return issues;
+}
+function pending(D,items,today){
+  var out=[];if(!D.start)return out;
+  var from=D.start;var w=addD(today,-7);if(w>from)from=w;
+  for(var d=from;d<today;d=addD(d,1)){
+    if(D.mc[d]||D.mb[d]||D.reason[d]!==undefined)continue;
+    var t=D.tick[d]||{},miss=chainItems(items).some(function(i){return !t[i.key]});
+    if(miss)out.push(d);
+  }
+  return out;
+}
+function streaks(D,key,today){
+  var ds=Object.keys(D.tick).filter(function(d){return D.tick[d][key]}).sort();
+  var set={};ds.forEach(function(d){set[d]=1});
+  var cur=0,d=set[today]?today:addD(today,-1);
+  while(set[d]){cur++;d=addD(d,-1)}
+  var best=0,run=0,prev=null;
+  ds.forEach(function(x){run=(prev&&addD(prev,1)===x)?run+1:1;if(run>best)best=run;prev=x});
+  return {cur:cur,best:best,set:set};
+}
+function nextSched(sched,doneFn,nowMin){
+  var c=sched.filter(function(s){return !doneFn(s.item)}).sort(function(a,b){return a.minute-b.minute});
+  if(!c.length)return {now:null,next:null};
+  var idx=-1;c.forEach(function(s,i){if(s.minute<=nowMin)idx=i});
+  if(idx<0)return {now:c[0],next:c[1]||null};
+  return {now:c[idx],next:c[idx+1]||null};
+}
+//CORE-END
+
+var S={mode:'boot',tab:'daily',nav:[],tok:'',jtok:'',items:[],lib:[],lm:{},levels:[],sched:[],events:[],today:'',view:'',D:{tick:{},hour:{},note:{},rem:{},details:{},nums:{},mc:{},mb:{},reason:{}},
+  status:'',pin:{val:'',err:'',kind:'app'},open:{},rsel:{},rtext:'',reasonText:'',overlay:null,jobNotes:null,jobForm:null,qs:'',addStep:0,mnote:'',month:null,outbox:[],flushing:false,msg:''};
+var NIS='Niścala-tattve Jīvanmuktiḥ';
+var NISM='Unwavering steadiness of mind, focus, and purpose towards our vision or goal which leads directly to ultimate liberation while still living.';
+var REM=[['sleep','Sleep'],['wake','Waking'],['day','Day'],['grat','Gratitude'],['improve','Improve']];
+var FRESH=[['f1','Upon waking'],['f2','After freshen up'],['f3','Before Sadhana'],['f4','After Sadhana']];
+var ENER=[['e1','Before or during Sadhana'],['e2','Morning'],['e3','Afternoon'],['e4','Evening']];
+var JT=[['idea','Idea',['Idea']],['disp','Displeasure and assumption check',['What happened','What I wanted to say, or assumed','What actually happened']],['later','Pushed to later',['Who said later','What']],['sugg','Suggested, no reply',['What I suggested','Response: accepted / pushed to later / no reply']],['said','Said and agreed',['What I said','What he said','What I will do']]];
+var $=function(s){return document.querySelector(s)};
+
+function backendId(){var h=(location.hash||'').replace('#','').trim();if(h){try{localStorage.setItem('pt_id',h)}catch(e){}return h}try{return localStorage.getItem('pt_id')||''}catch(e){return ''}}
+var BID=backendId();
+function api(body){
+  return fetch('https://script.google.com/macros/s/'+BID+'/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json()});
+}
+function uid(){return Math.random().toString(36).slice(2)+Date.now().toString(36)}
+function nowStr(){var d=new Date(),p=function(n){return (n<10?'0':'')+n};return ymd(d)+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())}
+function save(){try{localStorage.setItem('pt_out',JSON.stringify(S.outbox))}catch(e){}}
+function ev(kind,key,value,extra,date){
+  var e={at:nowStr(),date:date||S.view,kind:kind,key:key,value:value,extra:extra||'',cid:uid()};
+  S.events.push([e.at,e.date,e.kind,e.key,String(e.value),e.extra]);
+  S.outbox.push(e);save();S.D=derive(S.events,S.items);flush();
+}
+function flush(){
+  if(S.flushing||!S.outbox.length||!S.tok)return;
+  S.flushing=true;var batch=S.outbox.slice(),ids={};batch.forEach(function(b){ids[b.cid]=1});
+  S.status='Saving…';chip();
+  api({action:'events',token:S.tok,events:batch}).then(function(r){
+    S.flushing=false;
+    if(r.ok){S.outbox=S.outbox.filter(function(o){return !ids[o.cid]});save();S.status=S.outbox.length?'':'Saved ✓';chip();if(S.outbox.length)flush()}
+    else if(r.error==='auth'){S.mode='pin';render()}
+    else{S.status='Not saved yet ('+S.outbox.length+')';chip()}
+  }).catch(function(){S.flushing=false;S.status='Waiting for internet ('+S.outbox.length+')';chip()});
+}
+function chip(){var c=$('#chip');if(c)c.textContent=S.status}
+window.addEventListener('online',flush);
+
+function boot(){
+  if(!BID){S.mode='setup';return render()}
+  try{S.outbox=JSON.parse(localStorage.getItem('pt_out')||'[]')}catch(e){S.outbox=[]}
+  S.mode='pin';render();
+}
+function doBootstrap(){
+  S.mode='load';render();
+  api({action:'bootstrap',token:S.tok}).then(function(r){
+    if(!r.ok){S.mode='pin';S.pin.err=r.error==='auth'?'':r.error;return render()}
+    S.items=r.items.filter(function(i){return i.active}).sort(function(a,b){return a.order-b.order});
+    S.lib=r.lib;S.lm={};r.lib.forEach(function(l){S.lm[l.key]=l});
+    S.levels=r.levels.sort(function(a,b){return a.order-b.order});S.sched=r.schedule;
+    S.events=r.log;S.today=ymd(new Date());S.view=S.today;
+    S.outbox.forEach(function(o){S.events.push([o.at,o.date,o.kind,o.key,String(o.value),o.extra])});
+    S.D=derive(S.events,S.items);S.mode='main';S.tab='daily';S.nav=[];render();flush();
+  }).catch(function(){S.mode='pin';S.pin.err='No connection. Try again.';render()});
+}
+function submitPin(){
+  var kind=S.mode==='pin'?'app':S.pin.kind,pin=S.pin.val;if(!pin)return;
+  S.pin.err='Checking…';render();
+  api({action:'auth',pin:pin,job:kind==='job'}).then(function(r){
+    S.pin.val='';
+    if(!r.ok){S.pin.err=r.error;return render()}
+    S.pin.err='';
+    if(kind==='job'){S.jtok=r.token;S.overlay=null;S.nav=[{t:'job'}];loadJob();render()}
+    else{S.tok=r.token;doBootstrap()}
+  }).catch(function(){S.pin.err='No connection. Try again.';render()});
+}
+function loadJob(){api({action:'joblist',token:S.tok,jtoken:S.jtok}).then(function(r){if(r.ok){S.jobNotes=r.notes;render()}})}
+
+// ---------- helpers for views ----------
+function libList(tab,group){return S.lib.filter(function(l){return l.tab===tab&&(!group||l.group===group)}).sort(function(a,b){return a.order-b.order})}
+function lb(k){return S.lm[k]?S.lm[k].body:''}
+function dlabel(d){var x=pd(d),n=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][x.getDay()],mo=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][x.getMonth()];return (d===S.today?'Today · ':'')+n+' '+x.getDate()+' '+mo}
+function tierCls(t){return t==='Deep core'?'t1':t==='Core'?'t2':'t3'}
+function treeSvg(n){
+  var st=Math.min(n/192,1),s='<svg viewBox="0 0 160 150" class="tree"><ellipse cx="80" cy="138" rx="50" ry="5" fill="#2b1f16"/>';
+  if(n===0)return s+'<ellipse cx="80" cy="132" rx="7" ry="4.5" fill="#d9a441"/></svg>';
+  var h=16+84*st,w=3+7*st;
+  s+='<rect x="'+(80-w/2)+'" y="'+(136-h)+'" width="'+w+'" height="'+h+'" rx="2" fill="#6b4a2e"/>';
+  var cnt=Math.floor(n/3)+4,R=10+44*st,cy=136-h;
+  for(var i=0;i<cnt;i++){var a=i*2.399963,r=R*Math.sqrt((i+.5)/cnt);
+    s+='<circle cx="'+(80+r*Math.cos(a)).toFixed(1)+'" cy="'+(cy+r*Math.sin(a)*.8).toFixed(1)+'" r="'+(5+4*st).toFixed(1)+'" fill="'+(i%3?'#5f8f4a':'#74a35a')+'"/>'}
+  if(n>=192)for(var j=0;j<9;j++){var b=j*2.1+.5,q=R*.9*Math.sqrt((j+.5)/9);
+    s+='<circle cx="'+(80+q*Math.cos(b)).toFixed(1)+'" cy="'+(cy+q*Math.sin(b)*.8).toFixed(1)+'" r="3.2" fill="#f0a6b8"/>'}
+  return s+'</svg>';
+}
+function photoStrip(){return '<div class="strip2" data-act="photo"><div class="bg" style="background-image:url(devaru.jpg)"></div><span>'+esc(NIS)+'</span></div>'}
+
+// ---------- screens ----------
+function vSetup(){return '<div class="pad"><h2>The Path Tracker</h2><p class="muted">Paste your backend code once (it is saved on this phone). Or open the app link that already ends with it.</p><input type="text" id="bid" placeholder="Backend code"><p><button class="pri" data-act="setid">Save</button></p></div>'}
+function pinPad(){
+  var k='';[1,2,3,4,5,6,7,8,9].forEach(function(n){k+='<button data-act="key" data-v="'+n+'">'+n+'</button>'});
+  k+='<button data-act="key" data-v="back">⌫</button><button data-act="key" data-v="0">0</button><button class="pri" data-act="key" data-v="ok">OK</button>';
+  return '<div class="dots">'+'●'.repeat(S.pin.val.length)+'</div><div class="err">'+esc(S.pin.err)+'</div><div class="pad3">'+k+'</div>';
+}
+function vPin(){return '<div class="pinwrap"><img class="hero" src="devaru.jpg" alt=""><div class="pinline">'+esc(NIS)+'</div>'+pinPad()+'</div>'}
+function vTop(title,back){
+  return '<div class="top">'+(back?'<button class="ic" data-act="back">‹</button>':'')+'<div class="ttl">'+esc(title)+'</div><span class="chip" id="chip">'+esc(S.status)+'</span><button class="ic" data-act="search">⌕</button></div>';
+}
+function bar(){
+  var t=[['daily','Daily'],['path','Path'],['steady','Steady'],['mind','Mind'],['more','More']];
+  return '<div class="tabbar"><div>'+t.map(function(x){return '<button class="'+(S.tab===x[0]&&!S.nav.length?'on':'')+'" data-act="tab" data-k="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div></div>';
+}
+function vEntry(k){
+  var l=S.lm[k];if(!l)return vTop('Not found',true)+'<div class="pad muted">This part is not written in the Library yet.</div>';
+  return vTop(l.title,true)+'<div class="pad rd">'+(k==='nis'?'':'')+md(l.body)+'</div>';
+}
+function vList(tab,group,title){
+  var L=libList(tab,group),h=vTop(title,true)+'<div class="pad">';
+  if(group==='clarity')h+='<img src="devaru.jpg" style="width:100%;border-radius:8px" alt=""><p class="ctr" style="color:#f5e3bd">'+esc(NIS)+'</p><p class="ctr muted small">'+esc(NISM)+'</p>';
+  if(group==='eim')h+=photoStrip();
+  if(!L.length)h+='<p class="muted">Nothing here yet.</p>';
+  L.forEach(function(l){h+='<div class="card tap" data-act="open" data-k="'+l.key+'"><span>'+esc(l.title)+'</span><span class="muted">›</span></div>'});
+  return h+'</div>';
+}
+function vDaily(){
+  var D=S.D,d=S.view,t=D.tick[d]||{},h='',pend=pending(D,S.items,S.today);
+  h+=vTop('Daily');
+  h+='<div class="pad">';
+  if(pend.length&&d>=S.today){
+    var m=pend[0];
+    return h+'<div class="warn"><b>What happened on '+esc(dlabel(m))+'?</b><p class="small">One or more fixed items were not ticked that day. Write what happened, in your own words. New entries open after this.</p>'+
+      '<textarea id="rsn" placeholder="What happened…">'+esc(S.reasonText)+'</textarea><p><button class="pri" data-act="reason" data-d="'+m+'">Save</button></p></div></div>'+bar();
+  }
+  h+='<div class="datebar"><button class="sm" data-act="dnav" data-v="-1">‹</button><div class="d">'+esc(dlabel(d))+'</div><button class="sm" data-act="dnav" data-v="1">›</button></div>';
+  var y=addD(S.today,-1),ys='';
+  if(d===S.today){ys=D.mc[y]?'Yesterday: Mandala counted ✓':(D.mb[y]!==undefined?'Yesterday: Mandala was marked broken':'Yesterday: '+Object.keys(D.tick[y]||{}).filter(function(k){return D.tick[y][k]}).length+' items ticked');h+='<p class="chip">'+esc(ys)+'</p>'}
+  var wk=libList('wake','');
+  if(wk.length)h+='<div class="tile" data-act="list" data-tab="wake" data-g="" data-t="How do I wake at 4:00?"><b>How do I wake at 4:00?</b> <span class="muted">›</span></div>';
+  if(lb('touches-line'))h+='<p class="touch" data-act="list" data-tab="wake" data-g="" data-t="How do I wake at 4:00?"><i>'+esc(lb('touches-line').replace(/\*/g,''))+'</i></p>';
+  var days=[];for(var i=6;i>=0;i--)days.push(addD(d,-i));
+  h+='<div class="hdr"><div class="nm"></div><div class="st">'+days.map(function(x){return '<span>'+['S','M','T','W','T','F','S'][pd(x).getDay()]+'</span>'}).join('')+'</div><div class="sp"></div></div>';
+  S.items.forEach(function(it){
+    h+='<div class="item"><div class="nm" style="cursor:pointer" data-act="item" data-k="'+it.key+'">'+esc(it.name)+'</div><div class="strip">'+
+      days.map(function(x){var on=D.tick[x]&&D.tick[x][it.key];return '<button class="circ '+tierCls(it.tier)+(on?' on':'')+(x===d?' sel':'')+'" data-act="tick" data-k="'+it.key+'" data-d="'+x+'"></button>'}).join('')+'</div>'+
+      '<button class="nb'+((D.note[d]&&D.note[d][it.key])?' has':'')+'" data-act="note" data-k="'+it.key+'">✎</button></div>';
+    if(it.key==='wake'){
+      var hr=D.hour[d]||'';
+      h+='<div class="small muted" style="padding:4px 0">Wake time <input type="time" id="hr" value="'+esc(hr)+'" style="width:130px;display:inline-block;padding:6px"> '+(hr&&hr>'04:10'&&t.wake?'<span style="color:#e5a86a">After 4:10 the day cannot count as a Mandala day. The practice still counts.</span>':'')+'</div>';
+    }
+    if(S.open[it.key]){h+='<div class="npanel"><textarea id="nt" data-k="'+it.key+'" placeholder="A small note for '+esc(d)+' (for example cycles done)">'+esc((D.note[d]&&D.note[d][it.key])||'')+'</textarea><p><button class="sm pri" data-act="savenote" data-k="'+it.key+'">Save note</button></p></div>'}
+    if(it.key==='shambhavi')h+=mandalaBtn();
+  });
+  h+=vRemarks()+vNums();
+  return h+'</div>'+bar();
+}
+function mandalaBtn(){
+  var D=S.D,d=S.view,rd=runDays(D);
+  if(D.mc[d])return '<div class="card ctr"><b>Mandala counted ✓</b><div class="muted small">Day '+rd+' of this run · <span class="lnk" data-act="mundo">undo</span></div></div>';
+  if(D.mb[d]!==undefined)return '<div class="card ctr muted">This day was marked broken. <span class="lnk" data-act="mundo2">undo</span></div>';
+  return '<button class="pri big" data-act="mandala">Today Mandala counts</button>';
+}
+function vRemarks(){
+  var D=S.D,d=S.view,h='<h3>Remarks</h3>';
+  REM.forEach(function(r){
+    var bx=bullets(lb('boxes-'+r[0]));
+    h+='<h4>'+r[1]+'</h4>';
+    if(bx.length){h+='<div class="small muted">This is about (tick all that apply)</div><div class="boxes">'+bx.map(function(b){var on=(S.rsel[r[0]]||[]).indexOf(b)>=0;return '<div class="box'+(on?' on':'')+'" data-act="rbox" data-s="'+r[0]+'" data-b="'+esc(b)+'">'+esc(b)+'</div>'}).join('')+'</div>'}
+    var sv=D.rem[d]&&D.rem[d][r[0]];if(sv)h+='<div class="small muted">Saved: '+esc(sv.split('|').join(' · '))+'</div>';
+  });
+  h+='<h4>Write the details here</h4><textarea id="rt" placeholder="">'+esc(S.rtext)+'</textarea>';
+  (D.details[d]||[]).forEach(function(x){h+='<div class="card small" style="margin:6px 0">'+esc(x.t)+'<div class="muted">'+esc(x.at.slice(11,16))+'</div></div>'});
+  return h+'<p><button class="pri" data-act="rsave">Save remarks</button></p>';
+}
+function vNums(){
+  var D=S.D,d=S.view,n=D.nums[d]||{},h='<details><summary>Numbers (optional)</summary><div class="small muted">Freshness</div>';
+  FRESH.forEach(function(f){h+='<div class="num"><span>'+f[1]+'</span><input type="number" inputmode="numeric" data-nk="'+f[0]+'" value="'+esc(n[f[0]]||'')+'"></div>'});
+  h+='<div class="small muted">Energy</div>';
+  ENER.forEach(function(f){h+='<div class="num"><span>'+f[1]+'</span><input type="number" inputmode="numeric" data-nk="'+f[0]+'" value="'+esc(n[f[0]]||'')+'"></div>'});
+  var v=ENER.map(function(f){return parseFloat(n[f[0]])}).filter(function(x){return !isNaN(x)});
+  if(v.length)h+='<p class="small">Average energy: <b>'+Math.round(v.reduce(function(a,b){return a+b},0)/v.length)+'</b></p>';
+  return h+'</details>';
+}
+function vItem(k){
+  var it=S.items.filter(function(i){return i.key===k})[0];if(!it)return vTop('Item',true);
+  var st=streaks(S.D,k,S.today),m=S.month||S.today.slice(0,7),p=m.split('-'),first=new Date(+p[0],+p[1]-1,1,12);
+  var dim=new Date(+p[0],+p[1],0).getDate(),off=first.getDay(),cells='',cnt=0;
+  ['S','M','T','W','T','F','S'].forEach(function(x){cells+='<div class="h">'+x+'</div>'});
+  for(var i=0;i<off;i++)cells+='<div></div>';
+  for(var dd=1;dd<=dim;dd++){
+    var ds=m+'-'+(dd<10?'0':'')+dd,on=st.set[ds],col=(off+dd-1)%7;
+    if(on)cnt++;
+    var cl='c'+(on?' on':'')+(on&&col<6&&st.set[addD(ds,1)]&&dd<dim?' jr':'')+(on&&col>0&&st.set[addD(ds,-1)]&&dd>1?' jl':'');
+    cells+='<div class="'+cl+'"><i>'+dd+'</i></div>';
+  }
+  var nm=['January','February','March','April','May','June','July','August','September','October','November','December'][+p[1]-1];
+  return vTop(it.name,true)+'<div class="pad"><div class="stats"><div><b>'+st.cur+'</b>current</div><div><b>'+st.best+'</b>best</div><div><b>'+cnt+'</b>this month</div></div>'+
+    '<div class="datebar" style="margin-top:14px"><button class="sm" data-act="mnav" data-v="-1">‹</button><div class="d">'+nm+' '+p[0]+'</div><button class="sm" data-act="mnav" data-v="1">›</button></div><div class="cal">'+cells+'</div></div>';
+}
+function vPath(){
+  var rd=runDays(S.D),lv=S.levels[0],h=vTop('Path')+'<div class="pad">'+photoStrip();
+  h+='<div class="card ctr"><div class="muted small">You are here</div><h3>'+(lv?esc(lv.name):'')+'</h3>'+treeSvg(rd)+'<div>Mandala day <b>'+rd+'</b>'+(lv&&lv.days?' of '+lv.days:'')+'</div></div>';
+  libList('path','').forEach(function(l){h+='<div class="card tap" data-act="open" data-k="'+l.key+'"><span>'+esc(l.title)+'</span><span class="muted">›</span></div>'});
+  return h+'</div>'+bar();
+}
+function vSteady(){
+  var h=vTop('Steady')+'<div class="pad">',idl=lb('identity');
+  if(idl)h+='<div class="card ctr">'+md(idl)+'</div>';
+  var nowMin=new Date().getHours()*60+new Date().getMinutes(),t=S.D.tick[S.today]||{};
+  var ns=nextSched(S.sched,function(i){return t[i]},nowMin);
+  if(ns.now){h+='<div class="card"><div class="muted small">Now</div><h3>'+esc(ns.now.label)+'</h3>'+(S.lm['start-'+ns.now.item]?'<button class="pri" data-act="open" data-k="start-'+ns.now.item+'">Start</button>':'')+(ns.next?'<div class="muted small" style="margin-top:8px">Next: '+esc(ns.next.label)+'</div>':'')+'</div>'}
+  [['steady','cards','What\'s happening?'],['steady','immune','Immune'],['steady','free','Free time']].forEach(function(x){
+    h+='<div class="card tap" data-act="list" data-tab="'+x[0]+'" data-g="'+x[1]+'" data-t="'+esc(x[2])+'"><span>'+esc(x[2])+'</span><span class="muted">›</span></div>'});
+  return h+'</div>'+bar();
+}
+function vMind(){
+  var h=vTop('Mind')+'<div class="pad">';
+  [['eim','Establishing in Mind'],['visual','Visualization'],['clarity','Clarity']].forEach(function(x){
+    h+='<div class="card tap" data-act="list" data-tab="mind" data-g="'+x[0]+'" data-t="'+x[1]+'"><span>'+x[1]+'</span><span class="muted">›</span></div>'});
+  return h+'</div>'+bar();
+}
+function vMore(){
+  var h=vTop('More')+'<div class="pad">';
+  [['dash','Dashboard'],['levels','Levels'],['job','Job'],['add','Add a new item'],['search','Search']].forEach(function(x){
+    h+='<div class="card tap" data-act="more" data-k="'+x[0]+'"><span>'+x[1]+'</span><span class="muted">›</span></div>'});
+  return h+'<p class="muted small ctr">v'+esc(document.querySelector('meta[name=app-version]').content)+'</p></div>'+bar();
+}
+function vDash(){
+  var h=vTop('Dashboard',true)+'<div class="pad"><div class="hdr"><div class="nm"></div><div style="width:60px;text-align:center">now</div><div style="width:60px;text-align:center">best</div></div>';
+  S.items.forEach(function(it){var s=streaks(S.D,it.key,S.today);h+='<div class="item"><div class="nm" style="cursor:pointer" data-act="item" data-k="'+it.key+'">'+esc(it.name)+'</div><div style="width:60px;text-align:center">'+s.cur+'</div><div style="width:60px;text-align:center" class="muted">'+s.best+'</div></div>'});
+  return h+'</div>';
+}
+function vLevels(){
+  var rd=runDays(S.D),h=vTop('Levels',true)+'<div class="pad">';
+  S.levels.forEach(function(l,i){h+='<div class="card"><b>'+esc(l.name)+'</b><div class="muted small">'+(l.mandala?'Mandala':'Regular')+(l.days?' · '+l.days+' days':'')+(i===0?' · now: day '+rd:'')+'</div>'+(l.note?'<div class="small">'+esc(l.note)+'</div>':'')+'</div>'});
+  if(lb('reminders'))h+='<div class="card">'+md(lb('reminders'))+'</div>';
+  return h+'</div>';
+}
+function vAdd(){
+  var h=vTop('Add a new item',true)+'<div class="pad">';
+  if(S.addStep===0)return h+'<div class="card">'+md(lb('add-quote')||'What you have is enough. Grow with it, not by growing your list.')+'</div><p><button class="pri" data-act="addstep">I still want to add one</button></p></div>';
+  if(S.addStep===1)return h+'<p>Are you sure? Once more, slowly.</p><p><input type="text" id="newitem" placeholder="Name of the new item"></p><p><button class="pri" data-act="addgo">Add it</button></p></div>';
+  return h+'<p>Added ✓</p></div>';
+}
+function vJob(){
+  var h=vTop('Job',true)+'<div class="pad">';
+  if(S.jobForm){
+    var f=JT.filter(function(x){return x[0]===S.jobForm})[0];
+    h+='<h3>'+esc(f[1])+'</h3><div class="muted small">'+esc(S.today)+'</div>';
+    f[2].forEach(function(lab,i){h+='<p class="small muted" style="margin-bottom:2px">'+esc(lab)+'</p><textarea id="jf'+i+'"></textarea>'});
+    return h+'<p><button class="pri" data-act="jobsave">Save</button> <button data-act="jobcancel">Cancel</button></p></div>';
+  }
+  h+='<div class="boxes">'+JT.map(function(x){return '<button data-act="jobnew" data-k="'+x[0]+'">+ '+esc(x[1])+'</button>'}).join('')+'</div>';
+  libList('job','').forEach(function(l){h+='<div class="card tap" data-act="open" data-k="'+l.key+'"><span>'+esc(l.title)+'</span><span class="muted">›</span></div>'});
+  h+='<h3>Notes</h3>';
+  if(!S.jobNotes)h+='<p class="muted">Loading…</p>';
+  else if(!S.jobNotes.length)h+='<p class="muted">No notes yet.</p>';
+  S.jobNotes&&S.jobNotes.forEach(function(n){var f=JT.filter(function(x){return x[0]===n.type})[0];h+='<div class="card small"><b>'+esc(f?f[1]:n.type)+'</b> <span class="muted">'+esc(n.date)+'</span>'+[n.a,n.b,n.c].map(function(x,i){return x?'<div>'+(f&&f[2][i]&&f[2].length>1?'<span class="muted">'+esc(f[2][i])+': </span>':'')+esc(x)+'</div>':''}).join('')+'</div>'});
+  return h+'</div>';
+}
+function vMain(){
+  var top=S.nav[S.nav.length-1];
+  if(top){
+    if(top.t==='entry')return vEntry(top.k);
+    if(top.t==='list')return vList(top.tab,top.g,top.title)+(top.g==='clarity'?'':'');
+    if(top.t==='item')return vItem(top.k);
+    if(top.t==='dash')return vDash();
+    if(top.t==='levels')return vLevels();
+    if(top.t==='add')return vAdd();
+    if(top.t==='job')return vJob();
+  }
+  return ({daily:vDaily,path:vPath,steady:vSteady,mind:vMind,more:vMore})[S.tab]();
+}
+function vOverlay(){
+  var o=S.overlay;if(!o)return '';
+  if(o==='photo')return '<div class="over" data-act="closeo"><div class="in ctr"><img src="devaru.jpg" style="width:100%;border-radius:8px" alt=""><p style="font-size:1.1rem;color:#f5e3bd;margin-top:16px">'+esc(NIS)+'</p><p class="muted">'+esc(NISM)+'</p></div></div>';
+  if(o==='search'){
+    var q=S.qs.toLowerCase(),res='';
+    if(q.length>1){
+      S.lib.filter(function(l){return (l.title+' '+l.body).toLowerCase().indexOf(q)>=0&&!/^boxes-/.test(l.key)}).slice(0,30).forEach(function(l){res+='<div class="sr" data-act="open" data-k="'+l.key+'"><b>'+esc(l.title)+'</b><div class="muted small">'+esc(l.tab)+'</div></div>'});
+      S.items.filter(function(i){return i.name.toLowerCase().indexOf(q)>=0}).forEach(function(i){res+='<div class="sr" data-act="item" data-k="'+i.key+'"><b>'+esc(i.name)+'</b><div class="muted small">item</div></div>'});
+      if(!res)res='<p class="muted">Nothing found.</p>';
+    }
+    return '<div class="over"><div class="in"><div style="display:flex;gap:8px"><input type="text" id="q" value="'+esc(S.qs)+'" placeholder="Search" autofocus><button data-act="closeo">Close</button></div>'+res+'</div></div>';
+  }
+  if(o==='jobpin')return '<div class="over"><div class="in ctr"><h3>Job PIN</h3>'+pinPad()+'<button data-act="closeo">Cancel</button></div></div>';
+  if(o==='mcheck'){
+    var iss=S.mIssues;
+    return '<div class="over"><div class="in"><h3>A caution</h3><div class="warn"><p>My quiet check sees:</p><ul>'+iss.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul><p class="small">If you are unsure, talk with Claude or the relevant thread (the Mandala part on the Path tab). Then decide.</p></div>'+
+      '<p class="small muted">Write a reason either way:</p><textarea id="mreason" placeholder="Reason…"></textarea><p><button class="pri" data-act="mcount2">It counts</button> <button data-act="mbreak">Mark broken</button> <button data-act="closeo">Cancel</button></p></div></div>';
+  }
+  return '';
+}
+function render(){
+  var a=$('#app'),keep=document.activeElement&&document.activeElement.id==='q';
+  if(S.mode==='setup')a.innerHTML=vSetup();
+  else if(S.mode==='pin')a.innerHTML=vPin();
+  else if(S.mode==='load')a.innerHTML='<div class="pad ctr" style="padding-top:40vh">Opening…</div>';
+  else a.innerHTML=vMain()+vOverlay();
+  if(keep){var q=$('#q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
+  if(S.mode==='main'&&S.overlay!=='search')window.scrollTo(0,S.keepScroll||0),S.keepScroll=0;
+}
+
+// ---------- events ----------
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-act]');if(!t)return;
+  var act=t.getAttribute('data-act'),k=t.getAttribute('data-k'),d=t.getAttribute('data-d'),v=t.getAttribute('data-v');
+  var sy=window.scrollY;
+  if({tick:1,note:1,savenote:1,rbox:1,rsave:1,mandala:1,mcount2:1,mbreak:1,mundo:1,mundo2:1}[act])S.keepScroll=sy;
+  if(act==='setid'){var x=($('#bid').value||'').trim();if(x){BID=x;try{localStorage.setItem('pt_id',x)}catch(er){}S.mode='pin';render()}return}
+  if(act==='key'){
+    if(v==='back')S.pin.val=S.pin.val.slice(0,-1);
+    else if(v==='ok')return submitPin();
+    else if(S.pin.val.length<10)S.pin.val+=v;
+    S.pin.err='';return render();
+  }
+  if(act==='tab'){S.tab=k;S.nav=[];S.overlay=null;return render()}
+  if(act==='back'){S.nav.pop();return render()}
+  if(act==='open'){S.overlay=null;S.nav.push({t:'entry',k:k});return render()}
+  if(act==='list'){S.nav.push({t:'list',tab:t.getAttribute('data-tab'),g:t.getAttribute('data-g'),title:t.getAttribute('data-t')});return render()}
+  if(act==='item'){S.overlay=null;S.month=null;S.nav.push({t:'item',k:k});return render()}
+  if(act==='mnav'){var p=(S.month||S.today.slice(0,7)).split('-'),dt=new Date(+p[0],+p[1]-1+(+v),1,12);S.month=dt.getFullYear()+'-'+('0'+(dt.getMonth()+1)).slice(-2);return render()}
+  if(act==='photo'){S.overlay='photo';return render()}
+  if(act==='closeo'){S.overlay=null;S.pin.val='';S.pin.err='';return render()}
+  if(act==='search'){S.overlay='search';S.qs='';return render()}
+  if(act==='dnav'){var nd=addD(S.view,+v);if(nd<=S.today){S.view=nd;S.rsel={};S.rtext='';}return render()}
+  if(act==='tick'){S.keepScroll=sy;var on=!(S.D.tick[d]&&S.D.tick[d][k]);ev('tick',k,on?'1':'0','',d);return render()}
+  if(act==='note'){S.keepScroll=sy;S.open[k]=!S.open[k];return render()}
+  if(act==='savenote'){S.keepScroll=sy;var ta=document.querySelector('#nt[data-k="'+k+'"]');ev('note',k,ta.value);S.open[k]=false;return render()}
+  if(act==='reason'){var tx=($('#rsn').value||'').trim();if(!tx)return;S.reasonText='';ev('reason',d,tx,'',S.today);return render()}
+  if(act==='rbox'){S.keepScroll=sy;var s=t.getAttribute('data-s'),b=t.getAttribute('data-b'),a=S.rsel[s]=S.rsel[s]||[],i=a.indexOf(b);if(i>=0)a.splice(i,1);else a.push(b);return render()}
+  if(act==='rsave'){S.keepScroll=sy;var txt=($('#rt').value||'').trim(),n=0;
+    Object.keys(S.rsel).forEach(function(s){if(S.rsel[s].length){ev('remark',s,S.rsel[s].join('|'));n++}});
+    if(txt){ev('remark','details',txt);n++}
+    S.rsel={};S.rtext='';return render()}
+  if(act==='mandala'){
+    var iss=mCheck(S.D,S.items,S.view);
+    if(!iss.length){ev('mandala','count',S.view,'');return render()}
+    S.mIssues=iss;S.overlay='mcheck';return render();
+  }
+  if(act==='mcount2'||act==='mbreak'){var r=($('#mreason').value||'').trim();if(!r){$('#mreason').focus();return}
+    ev('mandala',act==='mbreak'?'break':'count',S.view,r);S.overlay=null;return render()}
+  if(act==='mundo'){ev('mandala','undo',S.view,'');return render()}
+  if(act==='mundo2'){ev('mandala','unbreak',S.view,'');return render()}
+  if(act==='more'){
+    if(k==='dash'||k==='levels'||k==='add')S.nav.push({t:k}),S.addStep=0;
+    else if(k==='search'){S.overlay='search';S.qs=''}
+    else if(k==='job'){if(S.jtok){S.nav.push({t:'job'});loadJob()}else{S.overlay='jobpin';S.pin={val:'',err:'',kind:'job'}}}
+    return render();
+  }
+  if(act==='addstep'){S.addStep=1;return render()}
+  if(act==='addgo'){var nm=($('#newitem').value||'').trim();if(!nm)return;api({action:'additem',token:S.tok,name:nm}).then(function(r){if(r.ok){S.items.push(r.item);S.addStep=2;render()}});return}
+  if(act==='jobnew'){S.jobForm=k;return render()}
+  if(act==='jobcancel'){S.jobForm=null;return render()}
+  if(act==='jobsave'){
+    var f=JT.filter(function(x){return x[0]===S.jobForm})[0],vals=f[2].map(function(_,i){return ($('#jf'+i).value||'').trim()});
+    if(!vals.some(Boolean))return;
+    api({action:'jobadd',token:S.tok,jtoken:S.jtok,type:S.jobForm,date:S.today,a:vals[0],b:vals[1]||'',c:vals[2]||''}).then(function(r){S.jobForm=null;loadJob();render()});return;
+  }
+});
+document.addEventListener('input',function(e){
+  var t=e.target;
+  if(t.id==='rt')S.rtext=t.value;
+  else if(t.id==='rsn')S.reasonText=t.value;
+  else if(t.id==='q'){S.qs=t.value;render()}
+});
+document.addEventListener('change',function(e){
+  var t=e.target;
+  if(t.id==='hr'){S.keepScroll=window.scrollY;ev('hour','wake',t.value);render()}
+  else if(t.getAttribute&&t.getAttribute('data-nk')){S.keepScroll=window.scrollY;ev('num',t.getAttribute('data-nk'),t.value);render()}
+});
+window.addEventListener('hashchange',function(){var h=(location.hash||'').replace('#','');if(h&&h!==BID){BID=h;try{localStorage.setItem('pt_id',h)}catch(e){}}});
+if('serviceWorker' in navigator){}
+boot();
+</script>
+</body>
+</html>
