@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="2026-12-20 v1.7">
+<meta name="app-version" content="2026-12-20 v1.8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="The Path">
 <meta name="mobile-web-app-capable" content="yes">
@@ -67,7 +67,7 @@ textarea{min-height:90px}
 .box.on{background:var(--ac);color:#17110d;border-color:var(--ac);font-weight:600}
 .warn{background:#3a2412;border:1px solid #7a4a1e;border-radius:12px;padding:10px 12px;margin:8px 0}
 .nh{font-size:1.2rem;color:var(--ac);margin:.9em 0 .2em}
-.num span{font-size:.86rem;color:var(--mu)}
+.num span{font-size:.86rem;color:var(--tx)}
 .num{display:grid;grid-template-columns:1fr 84px;gap:6px 10px;align-items:center;margin:6px 0}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px 0;margin:10px 0}
 .cal .h{text-align:center;color:var(--mu);font-size:.75rem}
@@ -78,15 +78,15 @@ textarea{min-height:90px}
 .cal .c.jr::after{right:0}.cal .c.jl::before{left:0}
 .stats{display:flex;gap:10px}.stats div{flex:1;text-align:center;background:var(--card);border-radius:12px;padding:10px}
 .stats b{display:block;font-size:1.4rem;color:var(--ac)}
-.pinwrap{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;background:radial-gradient(ellipse at 50% 0,#2b1c10,#0f0a07 72%)}
-.pinhero{position:relative;width:100%;max-width:640px;height:min(36vh,60vw);overflow:hidden;flex:none}
+.pinwrap{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;align-items:center;background:radial-gradient(ellipse at 50% 0,#2b1c10,#0f0a07 72%)}
+.pinhero{position:relative;width:100%;max-width:640px;height:min(34vh,58vw);overflow:hidden;flex:none}
 .pinhero .bgi{position:absolute;inset:-24px;background:url(devaru.jpg) center/cover;filter:blur(20px) brightness(.45)}
 .pinhero img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;display:block}
 .pinhero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(transparent,#0f0a07)}
 .pinline{text-align:center;padding:10px 16px 2px;color:#e8d3a8;font-size:1.12rem;letter-spacing:.4px;flex:none}
-.pinline.top1{padding-top:max(5vh,env(safe-area-inset-top));padding-bottom:10px;font-size:1.05rem}
-.pinline.yg{font-size:1rem;padding-top:8px}.ygm{font-size:.78rem;color:#b9a47c;margin-top:2px;letter-spacing:.2px}
-.pinbot{margin-top:auto;width:100%;display:flex;flex-direction:column;align-items:center;padding-bottom:max(22px,env(safe-area-inset-bottom))}
+.pinline.top1{padding-top:max(3.5vh,env(safe-area-inset-top));padding-bottom:8px;font-size:1.05rem}
+.pinline.yg{font-size:1rem;padding-top:8px}.ygm{font-size:.74rem;color:#b9a47c;margin-top:1px;letter-spacing:.2px}
+.pinbot{margin-top:auto;width:100%;display:flex;flex-direction:column;align-items:center;padding-bottom:max(6vh,env(safe-area-inset-bottom))}
 .dots{height:30px;text-align:center;letter-spacing:10px;font-size:1.4rem;color:var(--ac)}
 .pad3{--k:min(72px,8.4vh);display:grid;grid-template-columns:repeat(3,var(--k));gap:min(16px,1.8vh) min(26px,6vw);margin:6px 0 4px;justify-content:center}
 .pad3 button{width:var(--k);height:var(--k);padding:0;border-radius:50%;font-size:calc(var(--k)*.42);font-weight:300;color:#f3e2bf;background:rgba(217,164,65,.07);border:1px solid #6a4d2a}
@@ -103,6 +103,8 @@ textarea{min-height:90px}
 .over .in{max-width:640px;margin:0 auto;padding:14px}
 .tree{width:calc(100% + 28px);max-width:none;height:260px;display:block;margin:0 -14px}
 .tcard{overflow:hidden}
+.tsoil{background:#5c412b;margin:0 -14px -14px;padding:10px 14px 16px;color:#f6d98a;font-size:1.02rem}
+.tsoil b{color:#ffe9a8}
 .tcard{border-radius:18px;padding:14px;margin:10px 0;text-align:center;border:1px solid #35603f;background:#264530;color:#f1e9d2}
 .idl p:nth-child(2){font-size:.93rem;text-wrap:balance}
 .rootl{text-align:right;margin:-6px 0 0}
@@ -133,7 +135,7 @@ function pd(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2],12)}
 function addD(s,n){var d=pd(s);d.setDate(d.getDate()+n);return ymd(d)}
 function diffD(a,b){return Math.round((pd(a)-pd(b))/86400000)}
 function derive(ev,items){
-  var D={tick:{},hour:{},note:{},rem:{},details:{},nums:{},mc:{},mb:{},reason:{},lvl:{},newlv:[],start:null,ms:''};
+  var D={tick:{},hour:{},note:{},rem:{},details:{},nums:{},mc:{},mb:{},reason:{},lvl:{},late:{},newlv:[],start:null,ms:''};
   ev.forEach(function(e){
     var date=e[1],kind=e[2],key=e[3],val=e[4],ex=e[5];
     if(!D.start||date<D.start)D.start=date;
@@ -146,6 +148,7 @@ function derive(ev,items){
     }
     else if(kind==='num'){(D.nums[date]=D.nums[date]||{})[key]=val}
     else if(kind==='reason'){D.reason[key]=val}
+    else if(kind==='latewake'){D.late[date]=val}
     else if(kind==='newlevel'){var o={};try{o=JSON.parse(ex||'{}')}catch(er){}D.newlv.push({key:key,name:val,days:+o.d||0,mandala:!!o.m,parent:o.p||'',order:999,note:''})}
     else if(kind==='level'){D.lvl[key]={days:+val,why:ex||''}}
     else if(kind==='mandala'){
@@ -223,7 +226,7 @@ function nextSched(sched,doneFn,nowMin){
 
 var S={mode:'boot',tab:'daily',nav:[],tok:'',jtok:'',items:[],lib:[],lm:{},levels:[],sched:[],events:[],today:'',view:'',D:{tick:{},hour:{},note:{},rem:{},details:{},nums:{},mc:{},mb:{},reason:{}},
   status:'',pin:{val:'',err:'',kind:'app'},open:{},rsel:{},rtext:'',reasonText:'',overlay:null,jobNotes:null,jobForm:null,qs:'',addStep:0,mnote:'',month:null,outbox:[],flushing:false,msg:'',wk:0,ext:''};
-var YOG='Yogastha kuru karmaṇi (योगस्थः कुरु कर्माणि)',YOGM='established in yoga, perform your duties';
+var YOG='Yogasthaḥ kuru karmāṇi',YOGH='(योगस्थः कुरु कर्माणि)';
 var NIS='Niścala-tattve Jīvanmuktiḥ';
 var NISM='Unwavering steadiness of mind, focus, and purpose towards our vision or goal which leads directly to ultimate liberation while still living.';
 var REM=[['sleep','Sleep'],['wake','Waking'],['day','Day'],['grat','Gratitude'],['improve','Improve']];
@@ -348,7 +351,7 @@ function pinPad(){
   k+='<button data-act="key" data-v="back">⌫</button><button data-act="key" data-v="0">0</button><button class="pri" data-act="key" data-v="ok">OK</button>';
   return '<div class="dots">'+'●'.repeat(S.pin.val.length)+'</div><div class="err">'+esc(S.pin.err)+'</div><div class="pad3">'+k+'</div>';
 }
-function vPin(){return '<div class="pinwrap"><div class="pinline top1">'+esc(NIS)+'</div><div class="pinhero"><div class="bgi"></div><img src="devaru.jpg" alt=""></div><div class="pinline yg">'+esc(YOG)+'<div class="ygm">'+esc(YOGM)+'</div></div><div class="pinbot">'+pinPad()+'</div></div>'}
+function vPin(){return '<div class="pinwrap"><div class="pinline top1">'+esc(NIS)+'</div><div class="pinhero"><div class="bgi"></div><img src="devaru.jpg" alt=""></div><div class="pinline yg">'+esc(YOG)+'<div class="ygm">'+esc(YOGH)+'</div></div><div class="pinbot">'+pinPad()+'</div></div>'}
 function vTop(title,back){
   return '<div class="top">'+(back?'<button class="ic" data-act="back">‹</button>':'')+'<div class="ttl">'+esc(title)+'</div><span class="chip" id="chip">'+esc(S.status)+'</span><button class="ic" data-act="search">⌕</button></div>';
 }
@@ -394,7 +397,11 @@ function vDaily(){
       '<button class="nb'+((D.note[d]&&D.note[d][it.key])?' has':'')+'" data-act="note" data-k="'+it.key+'">✎</button></div>';
     if(it.key==='wake'){
       var hr=D.hour[d]||'';
-      h+='<div class="small muted" style="padding:4px 0">Wake time <input type="time" id="hr" value="'+esc(hr)+'" style="width:130px;display:inline-block;padding:6px"> '+(hr&&hr>'04:10'&&t.wake?'<span style="color:#e5a86a">After 4:10 the day cannot count as a Mandala day. The practice still counts.</span>':'')+'</div>';
+      var hr2=D.hour[d]||'',late2=hr2&&hr2>'04:10'&&t.wake,lr2=D.late&&D.late[d],edit=(d!==S.today)||!hr2||(late2&&lr2);
+      if(t.wake||d!==S.today){
+        h+='<div class="small muted" style="padding:4px 0">Wake time '+(edit?'<input type="time" id="hr" value="'+esc(hr2)+'" style="width:130px;display:inline-block;padding:6px">':'<b style="color:var(--tx)">'+esc(hr2)+'</b>')+(late2?' <span style="color:#e5a86a">After 4:10 the day cannot count as a Mandala day. The practice still counts.</span>':'')+'</div>';
+        if(late2&&!lr2&&d===S.today)h+='<div class="warn"><b>It is after 4:10. What happened?</b><textarea id="lw" placeholder="In your own words"></textarea><p><button class="pri sm" data-act="latesave" data-d="'+d+'">Save</button></p><div class="small muted">After you save, you can edit the time.</div></div>';
+      }
     }
     if(S.open[it.key]){h+='<div class="npanel"><textarea id="nt" data-k="'+it.key+'" placeholder="A small note for '+esc(d)+' (for example cycles done)">'+esc((D.note[d]&&D.note[d][it.key])||'')+'</textarea><p><button class="sm pri" data-act="savenote" data-k="'+it.key+'">Save note</button></p></div>'}
     if(it.key==='shambhavi')h+=mandalaBtn();
@@ -447,7 +454,7 @@ function vItem(k){
 }
 function vPath(){
   var rd=runDays(S.D),lv=S.levels[0],tot=lv&&lv.days?lvDays(lv):192,ts=treeState(S.D,S.today,'04:10',tot),h=vTop('Path')+'<div class="pad" style="'+forestBg(ts.n)+'">'+photoStrip();
-  h+='<div class="tcard"><div class="muted small">You are here</div><h3 style="margin:.2em 0">'+(lv?esc(lv.name):'')+'</h3>'+treeSvg(ts.n,tot)+(ts.seed?'<div>The tree is a seed again. Once you did it, once the tree grew, you can do it again.<br>Waking at 4:00: <b>'+ts.wakeRun+'</b> of 48 days brings it back.</div>':'<div>Mandala day <b>'+rd+'</b>'+(lv&&lv.days?' of '+tot:'')+'</div>')+'</div>'+completeCard();
+  h+='<div class="tcard"><div class="muted small">You are here</div><h3 style="margin:.2em 0">'+(lv?esc(lv.name):'')+'</h3>'+treeSvg(ts.n,tot)+'<div class="tsoil">'+(ts.seed?'<div>The tree is a seed again. Once you did it, once the tree grew, you can do it again.<br>Waking at 4:00: <b>'+ts.wakeRun+'</b> of 48 days brings it back.</div>':'<div>Mandala day <b>'+rd+'</b>'+(lv&&lv.days?' of '+tot:'')+'</div>')+'</div></div>'+completeCard();
   h+='<div class="card tap" data-act="more" data-k="levels"><span>Levels</span><span class="muted">›</span></div>';
   libList('path','').forEach(function(l){var b=(l.body||'').trim();if(/^https:\/\/\S+$/.test(b))h+='<div class="card tap" data-act="ourl" data-u="'+esc(b)+'"><span>'+esc(l.title)+'</span><span class="muted">▶</span></div>';else h+='<div class="card tap" data-act="open" data-k="'+l.key+'"><span>'+esc(l.title)+'</span><span class="muted">›</span></div>'});
   return h+'</div>'+bar();
@@ -496,12 +503,11 @@ function completeCard(){
   return '<div class="card ctr"><h3>Level complete</h3>'+md(lb('level-complete')||'You completed this level. Do not relax too much. The next chapter opens.')+'</div>'+(lb('reminders')?'<div class="card">'+md(lb('reminders'))+'</div>':'');
 }
 function vLevels(){
-  var rd=runDays(S.D),h=vTop('Levels',true)+'<div class="pad">'+completeCard()+(S.lvAdd?'':'<button class="pri big" data-act="lvadd">+ Add a level or sublevel</button>');
+  var rd=runDays(S.D),h=vTop('Levels',true)+'<div class="pad">'+completeCard();
   allLv().forEach(function(x,i){
     var l=x.l,dd=lvDays(l),o=S.D.lvl&&S.D.lvl[l.key];
     h+='<div class="card" style="'+(x.sub?'margin-left:20px;border-left:3px solid var(--ac2)':'')+'"><b>'+esc(l.name)+'</b><div class="muted small">'+(l.mandala?'Mandala':'Regular')+(dd?' · '+dd+' days':'')+(l===S.levels[0]?' · now: day '+rd:'')+'</div>'+(l.note?'<div class="small">'+esc(l.note)+'</div>':'')+
       (o&&o.why?'<div class="small muted">Extended to '+o.days+' days. Reason: '+esc(o.why)+'</div>':'');
-    if(!x.sub&&!S.lvAdd)h+='<p style="margin:6px 0 0"><button class="sm" data-act="lvadd" data-k="'+l.key+'">+ Add a sublevel here</button></p>';
     if(dd){
       if(S.ext===l.key)h+='<p class="small muted" style="margin-bottom:2px">New number of days</p><input type="number" inputmode="numeric" id="extd" value="'+dd+'"><p class="small muted" style="margin-bottom:2px">Reason (required)</p><textarea id="extw"></textarea><p><button class="pri sm" data-act="extsave" data-k="'+l.key+'">Save</button> <button class="sm" data-act="extcancel">Cancel</button></p>';
       else h+='<p><button class="sm" data-act="ext" data-k="'+l.key+'">Extend deadline</button></p>';
@@ -510,7 +516,7 @@ function vLevels(){
   });
   if(S.lvAdd){var pre=(S.lvAdd===true?'':S.lvAdd);
     h+='<div class="card"><h4 style="margin-top:0">New level or sublevel</h4><p class="small muted" style="margin-bottom:2px">Name</p><input type="text" id="lvn"><p class="small muted" style="margin-bottom:2px">Days (leave empty if none)</p><input type="number" inputmode="numeric" id="lvd"><p class="small muted" style="margin-bottom:2px">Sits under</p><select id="lvp" style="width:100%;padding:10px;border-radius:10px;background:#2e2218;color:inherit;border:1px solid var(--ln)"><option value="">A new main level</option>'+S.levels.map(function(l){return '<option value="'+esc(l.key)+'"'+(pre===l.key?' selected':'')+'>Sublevel under '+esc(l.name)+'</option>'}).join('')+'</select><p><label><input type="checkbox" id="lvm"> It is a Mandala level</label></p><p><button class="pri sm" data-act="lvsave">Add</button> <button class="sm" data-act="lvcancel">Cancel</button></p></div>';
-  }
+  }else h+='<p><button data-act="lvadd">+ Add a level or sublevel</button></p>';
   if(!completeCard()&&lb('reminders'))h+='<div class="card">'+md(lb('reminders'))+'</div>';
   return h+'</div>';
 }
@@ -575,6 +581,7 @@ function render(){
   else if(S.mode==='pin')a.innerHTML=vPin();
   else if(S.mode==='load')a.innerHTML='<div class="pad ctr" style="padding-top:40vh">Opening…</div>';
   else a.innerHTML=vMain()+vOverlay();
+  document.documentElement.style.overflow=document.body.style.overflow=(S.mode==='pin'?'hidden':'');
   a.className=(S.mode==='main'&&!S.nav.length)?'t-'+S.tab:'t-more';
   if(keep){var q=$('#q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
   if(S.mode==='main'&&S.overlay!=='search')window.scrollTo(0,S.keepScroll||0),S.keepScroll=0;
@@ -603,7 +610,8 @@ document.addEventListener('click',function(e){
   if(act==='closeo'){S.overlay=null;S.pin.val='';S.pin.err='';return render()}
   if(act==='search'){S.overlay='search';S.qs='';return render()}
   if(act==='dnav'){var nd=addD(S.view,+v);if(nd<=S.today){S.view=nd;S.rsel={};S.rtext='';}return render()}
-  if(act==='tick'){S.keepScroll=sy;var on=!(S.D.tick[d]&&S.D.tick[d][k]);ev('tick',k,on?'1':'0','',d);return render()}
+  if(act==='tick'){S.keepScroll=sy;var on=!(S.D.tick[d]&&S.D.tick[d][k]);ev('tick',k,on?'1':'0','',d);if(k==='wake'&&on&&d===S.today){var nw=new Date(),pz=function(x){return (x<10?'0':'')+x};ev('hour','wake',pz(nw.getHours())+':'+pz(nw.getMinutes()),'',d)}return render()}
+  if(act==='latesave'){var lt=($('#lw').value||'').trim();if(!lt)return;S.keepScroll=sy;ev('latewake','wake',lt,'',d);return render()}
   if(act==='note'){S.keepScroll=sy;S.open[k]=!S.open[k];return render()}
   if(act==='savenote'){S.keepScroll=sy;var ta=document.querySelector('#nt[data-k="'+k+'"]');ev('note',k,ta.value);S.open[k]=false;return render()}
   if(act==='reason'){var tx=($('#rsn').value||'').trim();if(!tx)return;S.reasonText='';ev('reason',d,tx,'',S.today);return render()}
