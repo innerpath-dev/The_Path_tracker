@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="2026-12-20 v1.6">
+<meta name="app-version" content="2026-12-20 v1.7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="The Path">
 <meta name="mobile-web-app-capable" content="yes">
@@ -66,6 +66,8 @@ textarea{min-height:90px}
 .box{border:1px solid var(--ln);border-radius:12px;padding:10px 12px;background:var(--card);font-size:.95rem}
 .box.on{background:var(--ac);color:#17110d;border-color:var(--ac);font-weight:600}
 .warn{background:#3a2412;border:1px solid #7a4a1e;border-radius:12px;padding:10px 12px;margin:8px 0}
+.nh{font-size:1.2rem;color:var(--ac);margin:.9em 0 .2em}
+.num span{font-size:.86rem;color:var(--mu)}
 .num{display:grid;grid-template-columns:1fr 84px;gap:6px 10px;align-items:center;margin:6px 0}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px 0;margin:10px 0}
 .cal .h{text-align:center;color:var(--mu);font-size:.75rem}
@@ -77,14 +79,16 @@ textarea{min-height:90px}
 .stats{display:flex;gap:10px}.stats div{flex:1;text-align:center;background:var(--card);border-radius:12px;padding:10px}
 .stats b{display:block;font-size:1.4rem;color:var(--ac)}
 .pinwrap{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;background:radial-gradient(ellipse at 50% 0,#2b1c10,#0f0a07 72%)}
-.pinhero{position:relative;width:100%;max-width:640px;height:min(34vh,56.4vw);overflow:hidden;flex:none}
+.pinhero{position:relative;width:100%;max-width:640px;height:min(36vh,60vw);overflow:hidden;flex:none}
 .pinhero .bgi{position:absolute;inset:-24px;background:url(devaru.jpg) center/cover;filter:blur(20px) brightness(.45)}
 .pinhero img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;display:block}
 .pinhero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(transparent,#0f0a07)}
 .pinline{text-align:center;padding:10px 16px 2px;color:#e8d3a8;font-size:1.12rem;letter-spacing:.4px;flex:none}
+.pinline.top1{padding-top:max(5vh,env(safe-area-inset-top));padding-bottom:10px;font-size:1.05rem}
+.pinline.yg{font-size:1rem;padding-top:8px}.ygm{font-size:.78rem;color:#b9a47c;margin-top:2px;letter-spacing:.2px}
 .pinbot{margin-top:auto;width:100%;display:flex;flex-direction:column;align-items:center;padding-bottom:max(22px,env(safe-area-inset-bottom))}
 .dots{height:30px;text-align:center;letter-spacing:10px;font-size:1.4rem;color:var(--ac)}
-.pad3{--k:min(80px,10vh);display:grid;grid-template-columns:repeat(3,var(--k));gap:min(16px,1.8vh) min(26px,6vw);margin:6px 0 4px;justify-content:center}
+.pad3{--k:min(72px,8.4vh);display:grid;grid-template-columns:repeat(3,var(--k));gap:min(16px,1.8vh) min(26px,6vw);margin:6px 0 4px;justify-content:center}
 .pad3 button{width:var(--k);height:var(--k);padding:0;border-radius:50%;font-size:calc(var(--k)*.42);font-weight:300;color:#f3e2bf;background:rgba(217,164,65,.07);border:1px solid #6a4d2a}
 .pad3 button:active{background:rgba(217,164,65,.25)}
 .pad3 button.pri{background:var(--ac);color:#17110d;border-color:var(--ac);font-weight:600;font-size:calc(var(--k)*.3)}
@@ -97,7 +101,8 @@ textarea{min-height:90px}
 .strip2 span{position:relative;padding:16px;font-size:1.05rem;color:#f5e3bd;letter-spacing:.3px}
 .over{position:fixed;inset:0;background:#0b0705ee;z-index:20;overflow:auto}
 .over .in{max-width:640px;margin:0 auto;padding:14px}
-.tree{width:100%;max-width:260px;display:block;margin:0 auto}
+.tree{width:calc(100% + 28px);max-width:none;height:260px;display:block;margin:0 -14px}
+.tcard{overflow:hidden}
 .tcard{border-radius:18px;padding:14px;margin:10px 0;text-align:center;border:1px solid #35603f;background:#264530;color:#f1e9d2}
 .idl p:nth-child(2){font-size:.93rem;text-wrap:balance}
 .rootl{text-align:right;margin:-6px 0 0}
@@ -218,6 +223,7 @@ function nextSched(sched,doneFn,nowMin){
 
 var S={mode:'boot',tab:'daily',nav:[],tok:'',jtok:'',items:[],lib:[],lm:{},levels:[],sched:[],events:[],today:'',view:'',D:{tick:{},hour:{},note:{},rem:{},details:{},nums:{},mc:{},mb:{},reason:{}},
   status:'',pin:{val:'',err:'',kind:'app'},open:{},rsel:{},rtext:'',reasonText:'',overlay:null,jobNotes:null,jobForm:null,qs:'',addStep:0,mnote:'',month:null,outbox:[],flushing:false,msg:'',wk:0,ext:''};
+var YOG='Yogastha kuru karmaṇi (योगस्थः कुरु कर्माणि)',YOGM='established in yoga, perform your duties';
 var NIS='Niścala-tattve Jīvanmuktiḥ';
 var NISM='Unwavering steadiness of mind, focus, and purpose towards our vision or goal which leads directly to ultimate liberation while still living.';
 var REM=[['sleep','Sleep'],['wake','Waking'],['day','Day'],['grat','Gratitude'],['improve','Improve']];
@@ -294,11 +300,11 @@ function tierCls(t){return t==='Deep core'?'t1':t==='Core'?'t2':'t3'}
 function treeSvg(n,tot){
   // stages: 0-4 seed swells | 5-12 root grows | 13-25 shoot rises underground | 26-30 breaks the ground
   // 31-60 seedling | 61-100 sapling | 101+ young tree, slow growth to full
-  tot=Math.max(tot||192,120);var G=112,SX=100,SY=176,s='<svg viewBox="0 0 200 230" class="tree">';
-  s+='<path d="M18 '+(G+6)+' Q60 '+(G-4)+' 100 '+(G+2)+' T182 '+(G-2)+' L182 218 L18 218 Z" fill="#6a4a2e"/>';
-  s+='<path d="M18 '+(G+34)+' Q70 '+(G+26)+' 110 '+(G+32)+' T182 '+(G+28)+'" fill="none" stroke="#4a301c" stroke-width="2.4"/>';
-  s+='<path d="M18 '+(G+64)+' Q60 '+(G+58)+' 110 '+(G+64)+' T182 '+(G+60)+' L182 218 L18 218 Z" fill="#5c412b"/>';
-  [[40,G+48],[150,G+80],[70,G+95],[130,G+50],[52,G+84],[164,G+100]].forEach(function(q,i){s+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="'+(i%2?5:2.6)+'" fill="'+(i%2?'#8a6542':'#4a301c')+'"/>'});
+  tot=Math.max(tot||192,120);var G=112,SX=100,SY=176,s='<svg viewBox="-400 0 1000 230" preserveAspectRatio="xMidYMid slice" class="tree">';
+  s+='<path d="M-400 '+(G+4)+' Q-150 '+(G-4)+' 100 '+(G+2)+' T600 '+(G-2)+' L600 230 L-400 230 Z" fill="#6a4a2e"/>';
+  s+='<path d="M-400 '+(G+34)+' Q-100 '+(G+26)+' 110 '+(G+32)+' T600 '+(G+28)+'" fill="none" stroke="#4a301c" stroke-width="2.4"/>';
+  s+='<path d="M-400 '+(G+64)+' Q-100 '+(G+58)+' 110 '+(G+64)+' T600 '+(G+60)+' L600 230 L-400 230 Z" fill="#5c412b"/>';
+  [[40,G+48],[150,G+80],[70,G+95],[130,G+50],[52,G+84],[164,G+100],[-40,G+56],[-90,G+92],[-150,G+44],[-210,G+100],[210,G+52],[260,G+92],[320,G+46],[-300,G+70],[400,G+98]].forEach(function(q,i){s+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="'+(i%2?5:2.6)+'" fill="'+(i%2?'#8a6542':'#4a301c')+'"/>'});
   var seedR=7+Math.min(n,4)*.7;
   if(n<=0)return s+'<ellipse cx="'+SX+'" cy="'+SY+'" rx="7" ry="5" fill="#c9a26b"/></svg>';
   var root=n<5?0:Math.min((n-4)/8,1)*30+(n>12?Math.min((n-12)/150,1)*18:0);
@@ -342,7 +348,7 @@ function pinPad(){
   k+='<button data-act="key" data-v="back">⌫</button><button data-act="key" data-v="0">0</button><button class="pri" data-act="key" data-v="ok">OK</button>';
   return '<div class="dots">'+'●'.repeat(S.pin.val.length)+'</div><div class="err">'+esc(S.pin.err)+'</div><div class="pad3">'+k+'</div>';
 }
-function vPin(){return '<div class="pinwrap"><div class="pinhero"><div class="bgi"></div><img src="devaru.jpg" alt=""></div><div class="pinline">'+esc(NIS)+'</div><div class="pinbot">'+pinPad()+'</div></div>'}
+function vPin(){return '<div class="pinwrap"><div class="pinline top1">'+esc(NIS)+'</div><div class="pinhero"><div class="bgi"></div><img src="devaru.jpg" alt=""></div><div class="pinline yg">'+esc(YOG)+'<div class="ygm">'+esc(YOGM)+'</div></div><div class="pinbot">'+pinPad()+'</div></div>'}
 function vTop(title,back){
   return '<div class="top">'+(back?'<button class="ic" data-act="back">‹</button>':'')+'<div class="ttl">'+esc(title)+'</div><span class="chip" id="chip">'+esc(S.status)+'</span><button class="ic" data-act="search">⌕</button></div>';
 }
@@ -415,9 +421,9 @@ function vRemarks(){
   return h+'<p><button class="pri" data-act="rsave">Save remarks</button></p>';
 }
 function vNums(){
-  var D=S.D,d=S.view,n=D.nums[d]||{},h='<div class="card"><h4 style="margin-top:0">Numbers</h4><div class="small muted">Freshness</div>';
+  var D=S.D,d=S.view,n=D.nums[d]||{},h='<div class="card"><h4 style="margin-top:0">Numbers</h4><h3 class="nh">Freshness</h3>';
   FRESH.forEach(function(f){h+='<div class="num"><span>'+f[1]+'</span><input type="number" inputmode="numeric" data-nk="'+f[0]+'" value="'+esc(n[f[0]]||'')+'"></div>'});
-  h+='<div class="small muted">Energy</div>';
+  h+='<h3 class="nh">Energy</h3>';
   ENER.forEach(function(f){h+='<div class="num"><span>'+f[1]+'</span><input type="number" inputmode="numeric" data-nk="'+f[0]+'" value="'+esc(n[f[0]]||'')+'"></div>'});
   var v=ENER.map(function(f){return parseFloat(n[f[0]])}).filter(function(x){return !isNaN(x)});
   if(v.length)h+='<p class="small">Average energy: <b>'+Math.round(v.reduce(function(a,b){return a+b},0)/v.length)+'</b></p>';
@@ -443,7 +449,7 @@ function vPath(){
   var rd=runDays(S.D),lv=S.levels[0],tot=lv&&lv.days?lvDays(lv):192,ts=treeState(S.D,S.today,'04:10',tot),h=vTop('Path')+'<div class="pad" style="'+forestBg(ts.n)+'">'+photoStrip();
   h+='<div class="tcard"><div class="muted small">You are here</div><h3 style="margin:.2em 0">'+(lv?esc(lv.name):'')+'</h3>'+treeSvg(ts.n,tot)+(ts.seed?'<div>The tree is a seed again. Once you did it, once the tree grew, you can do it again.<br>Waking at 4:00: <b>'+ts.wakeRun+'</b> of 48 days brings it back.</div>':'<div>Mandala day <b>'+rd+'</b>'+(lv&&lv.days?' of '+tot:'')+'</div>')+'</div>'+completeCard();
   h+='<div class="card tap" data-act="more" data-k="levels"><span>Levels</span><span class="muted">›</span></div>';
-  libList('path','').forEach(function(l){h+='<div class="card tap" data-act="open" data-k="'+l.key+'"><span>'+esc(l.title)+'</span><span class="muted">›</span></div>'});
+  libList('path','').forEach(function(l){var b=(l.body||'').trim();if(/^https:\/\/\S+$/.test(b))h+='<div class="card tap" data-act="ourl" data-u="'+esc(b)+'"><span>'+esc(l.title)+'</span><span class="muted">▶</span></div>';else h+='<div class="card tap" data-act="open" data-k="'+l.key+'"><span>'+esc(l.title)+'</span><span class="muted">›</span></div>'});
   return h+'</div>'+bar();
 }
 function forestBg(n){var f=Math.max(0,Math.min(1,(n-30)/60));if(f<=0)return '';return 'background:linear-gradient(180deg,rgba(60,110,50,'+(.28*f).toFixed(2)+'),rgba(30,70,30,'+(.18*f).toFixed(2)+'));min-height:70vh'}
@@ -490,20 +496,21 @@ function completeCard(){
   return '<div class="card ctr"><h3>Level complete</h3>'+md(lb('level-complete')||'You completed this level. Do not relax too much. The next chapter opens.')+'</div>'+(lb('reminders')?'<div class="card">'+md(lb('reminders'))+'</div>':'');
 }
 function vLevels(){
-  var rd=runDays(S.D),h=vTop('Levels',true)+'<div class="pad">'+completeCard();
+  var rd=runDays(S.D),h=vTop('Levels',true)+'<div class="pad">'+completeCard()+(S.lvAdd?'':'<button class="pri big" data-act="lvadd">+ Add a level or sublevel</button>');
   allLv().forEach(function(x,i){
     var l=x.l,dd=lvDays(l),o=S.D.lvl&&S.D.lvl[l.key];
     h+='<div class="card" style="'+(x.sub?'margin-left:20px;border-left:3px solid var(--ac2)':'')+'"><b>'+esc(l.name)+'</b><div class="muted small">'+(l.mandala?'Mandala':'Regular')+(dd?' · '+dd+' days':'')+(l===S.levels[0]?' · now: day '+rd:'')+'</div>'+(l.note?'<div class="small">'+esc(l.note)+'</div>':'')+
       (o&&o.why?'<div class="small muted">Extended to '+o.days+' days. Reason: '+esc(o.why)+'</div>':'');
+    if(!x.sub&&!S.lvAdd)h+='<p style="margin:6px 0 0"><button class="sm" data-act="lvadd" data-k="'+l.key+'">+ Add a sublevel here</button></p>';
     if(dd){
       if(S.ext===l.key)h+='<p class="small muted" style="margin-bottom:2px">New number of days</p><input type="number" inputmode="numeric" id="extd" value="'+dd+'"><p class="small muted" style="margin-bottom:2px">Reason (required)</p><textarea id="extw"></textarea><p><button class="pri sm" data-act="extsave" data-k="'+l.key+'">Save</button> <button class="sm" data-act="extcancel">Cancel</button></p>';
       else h+='<p><button class="sm" data-act="ext" data-k="'+l.key+'">Extend deadline</button></p>';
     }
     h+='</div>';
   });
-  if(S.lvAdd){
-    h+='<div class="card"><h4 style="margin-top:0">New level or sublevel</h4><p class="small muted" style="margin-bottom:2px">Name</p><input type="text" id="lvn"><p class="small muted" style="margin-bottom:2px">Days (leave empty if none)</p><input type="number" inputmode="numeric" id="lvd"><p class="small muted" style="margin-bottom:2px">Sits under</p><select id="lvp" style="width:100%;padding:10px;border-radius:10px;background:#2e2218;color:inherit;border:1px solid var(--ln)"><option value="">A new main level</option>'+S.levels.map(function(l){return '<option value="'+esc(l.key)+'">'+esc(l.name)+' (sublevel)</option>'}).join('')+'</select><p><label><input type="checkbox" id="lvm"> It is a Mandala level</label></p><p><button class="pri sm" data-act="lvsave">Add</button> <button class="sm" data-act="lvcancel">Cancel</button></p></div>';
-  }else h+='<p><button data-act="lvadd">+ Add a level or sublevel</button></p>';
+  if(S.lvAdd){var pre=(S.lvAdd===true?'':S.lvAdd);
+    h+='<div class="card"><h4 style="margin-top:0">New level or sublevel</h4><p class="small muted" style="margin-bottom:2px">Name</p><input type="text" id="lvn"><p class="small muted" style="margin-bottom:2px">Days (leave empty if none)</p><input type="number" inputmode="numeric" id="lvd"><p class="small muted" style="margin-bottom:2px">Sits under</p><select id="lvp" style="width:100%;padding:10px;border-radius:10px;background:#2e2218;color:inherit;border:1px solid var(--ln)"><option value="">A new main level</option>'+S.levels.map(function(l){return '<option value="'+esc(l.key)+'"'+(pre===l.key?' selected':'')+'>Sublevel under '+esc(l.name)+'</option>'}).join('')+'</select><p><label><input type="checkbox" id="lvm"> It is a Mandala level</label></p><p><button class="pri sm" data-act="lvsave">Add</button> <button class="sm" data-act="lvcancel">Cancel</button></p></div>';
+  }
   if(!completeCard()&&lb('reminders'))h+='<div class="card">'+md(lb('reminders'))+'</div>';
   return h+'</div>';
 }
@@ -605,9 +612,10 @@ document.addEventListener('click',function(e){
   if(act==='wnav'){S.wk=Math.max(0,S.wk+(+v));return render()}
   if(act==='ext'){S.ext=k;return render()}
   if(act==='extcancel'){S.ext='';return render()}
-  if(act==='lvadd'){S.lvAdd=true;return render()}
+  if(act==='ourl'){window.open(t.getAttribute('data-u'),'_blank');return}
+  if(act==='lvadd'){S.lvAdd=k||true;window.scrollTo(0,0);return render()}
   if(act==='lvcancel'){S.lvAdd=false;return render()}
-  if(act==='lvsave'){var ln=($('#lvn').value||'').trim();if(!ln)return;var ld=parseInt($('#lvd').value||'0',10)||0;ev('newlevel','n'+uid().slice(0,6),ln,JSON.stringify({d:ld,m:$('#lvm').checked,p:$('#lvp').value}),S.today);S.lvAdd=false;return render()}
+  if(act==='lvsave'){var ln=($('#lvn').value||'').trim();if(!ln)return;var ld=parseInt($('#lvd').value||'0',10)||0;ev('newlevel','n'+uid().slice(0,6),ln,JSON.stringify({d:ld,m:$('#lvm').checked,p:$('#lvp').value}),S.today);S.lvAdd=false;S.lvDone=ln;window.scrollTo(0,0);return render()}
   if(act==='extsave'){var nd2=parseInt(($('#extd').value||'0'),10),why=($('#extw').value||'').trim(),l0=allLv().map(function(x){return x.l}).filter(function(x){return x.key===k})[0];
     if(!nd2||nd2<=lvDays(l0)){$('#extd').focus();return}
     if(!why){$('#extw').focus();return}
