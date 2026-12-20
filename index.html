@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="2026-12-20 v1.5">
+<meta name="app-version" content="2026-12-20 v1.6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="The Path">
 <meta name="mobile-web-app-capable" content="yes">
@@ -98,7 +98,7 @@ textarea{min-height:90px}
 .over{position:fixed;inset:0;background:#0b0705ee;z-index:20;overflow:auto}
 .over .in{max-width:640px;margin:0 auto;padding:14px}
 .tree{width:100%;max-width:260px;display:block;margin:0 auto}
-.tcard{border-radius:18px;padding:14px;margin:10px 0;text-align:center;border:1px solid var(--ln);background:linear-gradient(180deg,#5a4a3a 0%,#4a3a2c 50%,#33231a 100%)}
+.tcard{border-radius:18px;padding:14px;margin:10px 0;text-align:center;border:1px solid #35603f;background:#264530;color:#f1e9d2}
 .idl p:nth-child(2){font-size:.93rem;text-wrap:balance}
 .rootl{text-align:right;margin:-6px 0 0}
 .rootl a{font-size:.82rem}
@@ -113,7 +113,7 @@ details>summary{cursor:pointer;color:var(--mu);margin:8px 0}
 <script>
 //CORE-START
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
-function inl(s){return s.replace(/\[([^\]]+)\]\(#([\w\-]+)\)/g,'<a data-act="open" data-k="$2">$1</a>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*([^*\n]+)\*/g,'<i>$1</i>')}
+function inl(s){return s.replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>').replace(/\[([^\]]+)\]\(#([\w\-]+)\)/g,'<a data-act="open" data-k="$2">$1</a>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*([^*\n]+)\*/g,'<i>$1</i>')}
 function md(t){
   return esc(t).split(/\n\n+/).map(function(b){
     var L=b.split('\n');
@@ -292,27 +292,45 @@ function lb(k){return S.lm[k]?S.lm[k].body:''}
 function dlabel(d){var x=pd(d),n=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][x.getDay()],mo=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][x.getMonth()];return (d===S.today?'Today · ':'')+n+' '+x.getDate()+' '+mo}
 function tierCls(t){return t==='Deep core'?'t1':t==='Core'?'t2':'t3'}
 function treeSvg(n,tot){
-  tot=tot||192;var G=120,s='<svg viewBox="0 0 160 172" class="tree">';
-  s+='<defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4a2e"/><stop offset="1" stop-color="#2e1d12"/></linearGradient></defs>';
-  s+='<rect x="0" y="'+G+'" width="160" height="52" fill="url(#sg)"/><path d="M0 '+G+' Q40 '+(G-4)+' 80 '+G+' T160 '+G+'" fill="none" stroke="#7aa05a" stroke-width="3"/>';
-  [[20,138],[44,150],[70,142],[96,156],[122,140],[146,152],[30,162],[110,166]].forEach(function(q){s+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="1.6" fill="#8a6542" opacity=".7"/>'});
-  if(n<=0)return s+'<ellipse cx="80" cy="'+(G+16)+'" rx="7" ry="4.5" fill="#d9a441"/></svg>';
-  var sap=Math.min(Math.max((n-15)/(tot-15),0),1);
-  var root=Math.min(n/40,1)*26;
-  s+='<g stroke="#8a6542" stroke-width="1.6" fill="none" opacity=".8"><path d="M80 '+G+' q-2 '+(root*.6)+' -'+(root*.5)+' '+root+'"/><path d="M80 '+G+' q3 '+(root*.5)+' '+(root*.45)+' '+(root*.9)+'"/></g>';
-  if(n<15){
-    var h=6+n*1.6,lf=2+Math.min(n/3,4);
-    s+='<rect x="79" y="'+(G-h)+'" width="2" height="'+h+'" fill="#7aa05a"/>';
-    s+='<ellipse cx="'+(80-lf)+'" cy="'+(G-h)+'" rx="'+lf+'" ry="'+(lf*.55)+'" fill="#8fc470" transform="rotate(-25 '+(80-lf)+' '+(G-h)+')"/><ellipse cx="'+(80+lf)+'" cy="'+(G-h)+'" rx="'+lf+'" ry="'+(lf*.55)+'" fill="#8fc470" transform="rotate(25 '+(80+lf)+' '+(G-h)+')"/>';
+  // stages: 0-4 seed swells | 5-12 root grows | 13-25 shoot rises underground | 26-30 breaks the ground
+  // 31-60 seedling | 61-100 sapling | 101+ young tree, slow growth to full
+  tot=Math.max(tot||192,120);var G=112,SX=100,SY=176,s='<svg viewBox="0 0 200 230" class="tree">';
+  s+='<path d="M18 '+(G+6)+' Q60 '+(G-4)+' 100 '+(G+2)+' T182 '+(G-2)+' L182 218 L18 218 Z" fill="#6a4a2e"/>';
+  s+='<path d="M18 '+(G+34)+' Q70 '+(G+26)+' 110 '+(G+32)+' T182 '+(G+28)+'" fill="none" stroke="#4a301c" stroke-width="2.4"/>';
+  s+='<path d="M18 '+(G+64)+' Q60 '+(G+58)+' 110 '+(G+64)+' T182 '+(G+60)+' L182 218 L18 218 Z" fill="#5c412b"/>';
+  [[40,G+48],[150,G+80],[70,G+95],[130,G+50],[52,G+84],[164,G+100]].forEach(function(q,i){s+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="'+(i%2?5:2.6)+'" fill="'+(i%2?'#8a6542':'#4a301c')+'"/>'});
+  var seedR=7+Math.min(n,4)*.7;
+  if(n<=0)return s+'<ellipse cx="'+SX+'" cy="'+SY+'" rx="7" ry="5" fill="#c9a26b"/></svg>';
+  var root=n<5?0:Math.min((n-4)/8,1)*30+(n>12?Math.min((n-12)/150,1)*18:0);
+  if(n>=3&&n<13)s+='<path d="M'+(SX-4)+' '+(SY-3)+' l4 3 l-3 4" fill="none" stroke="#7a5a30" stroke-width="1"/>';
+  if(root>0){s+='<g stroke="#d8c39a" stroke-width="2" fill="none" stroke-linecap="round"><path d="M'+SX+' '+(SY+4)+' q-3 '+(root*.5)+' -1 '+root+'"/>';
+    if(root>20)s+='<path d="M'+SX+' '+(SY+8+root*.2)+' q-14 4 -'+(root*.5)+' '+(root*.45)+'"/><path d="M'+SX+' '+(SY+10+root*.3)+' q14 4 '+(root*.5)+' '+(root*.4)+'"/>';
+    s+='</g>'}
+  s+='<ellipse cx="'+SX+'" cy="'+SY+'" rx="'+seedR+'" ry="'+(seedR*.7)+'" fill="#c9a26b"/>';
+  if(n<13)return s+'</svg>';
+  var up=Math.min((n-12)/14,1)*(SY-G),top=SY-up;
+  if(n<26){
+    s+='<path d="M'+SX+' '+(SY-4)+' C '+SX+' '+(SY-up*.5)+' '+(SX+(n%2?0:0))+' '+(top+10)+' '+(SX+3)+' '+top+'" fill="none" stroke="#d6e08f" stroke-width="3" stroke-linecap="round"/>';
     return s+'</svg>';
   }
-  var h=34+66*sap,w=2.5+7*sap,cy=G-h;
-  s+='<rect x="'+(80-w/2)+'" y="'+cy+'" width="'+w+'" height="'+h+'" rx="2" fill="#6b4a2e"/>';
-  var cnt=Math.floor(6+n/4*Math.min(1,.4+sap)),R=9+44*sap;if(cnt>70)cnt=70;
-  for(var k=0;k<cnt;k++){var a=k*2.399963,r=R*Math.sqrt((k+.5)/cnt);
-    s+='<ellipse cx="'+(80+r*Math.cos(a)).toFixed(1)+'" cy="'+(cy+r*Math.sin(a)*.8).toFixed(1)+'" rx="'+(4+4*sap).toFixed(1)+'" ry="'+(3+3*sap).toFixed(1)+'" fill="'+(k%3?'#5f8f4a':'#7bab5e')+'"/>'}
-  if(n>=tot)for(var m=0;m<9;m++){var b=m*2.1+.5,q=R*.9*Math.sqrt((m+.5)/9);
-    s+='<circle cx="'+(80+q*Math.cos(b)).toFixed(1)+'" cy="'+(cy+q*Math.sin(b)*.8).toFixed(1)+'" r="3.2" fill="#f0a6b8"/>'}
+  var h,lf,tr=false;
+  if(n<=30){var k=(n-25)/5;h=4+k*16;s+='<path d="M'+SX+' '+SY+' L'+SX+' '+G+'" stroke="#c4da7e" stroke-width="3" fill="none"/>';
+    s+='<rect x="'+(SX-1.6)+'" y="'+(G-h)+'" width="3.2" height="'+(h+2)+'" rx="1.6" fill="#a8d36d"/>';
+    var c=3+k*8;s+='<ellipse cx="'+(SX-c)+'" cy="'+(G-h)+'" rx="'+c+'" ry="'+(c*.55)+'" fill="#7cb04f" transform="rotate(-22 '+(SX-c)+' '+(G-h)+')"/><ellipse cx="'+(SX+c)+'" cy="'+(G-h)+'" rx="'+c+'" ry="'+(c*.55)+'" fill="#a8d36d" transform="rotate(22 '+(SX+c)+' '+(G-h)+')"/>';
+    return s+'</svg>';}
+  s+='<path d="M'+SX+' '+SY+' L'+SX+' '+G+'" stroke="#c4da7e" stroke-width="3" fill="none"/>';
+  if(n<=60){h=20+(n-30)/30*28;s+='<rect x="'+(SX-1.8)+'" y="'+(G-h)+'" width="3.6" height="'+(h+2)+'" rx="1.8" fill="#a8d36d"/>';
+    s+='<ellipse cx="'+(SX-11)+'" cy="'+(G-h+4)+'" rx="10" ry="5.5" fill="#7cb04f" transform="rotate(-22 '+(SX-11)+' '+(G-h+4)+')"/><ellipse cx="'+(SX+11)+'" cy="'+(G-h+4)+'" rx="10" ry="5.5" fill="#a8d36d" transform="rotate(22 '+(SX+11)+' '+(G-h+4)+')"/>';
+    var t=(n-30)/30,r2=4+t*8;s+='<ellipse cx="'+(SX-r2)+'" cy="'+(G-h-4)+'" rx="'+r2+'" ry="'+(r2*.55)+'" fill="#8fc45a" transform="rotate(-35 '+(SX-r2)+' '+(G-h-4)+')"/><ellipse cx="'+(SX+r2)+'" cy="'+(G-h-4)+'" rx="'+r2+'" ry="'+(r2*.55)+'" fill="#8fc45a" transform="rotate(35 '+(SX+r2)+' '+(G-h-4)+')"/>';
+    return s+'</svg>';}
+  var sap=Math.min((n-61)/(tot-61),1);
+  h=48+(n<=100?(n-60)/40*22:22+sap*14);var w=3.6+sap*5+(n<=100?(n-60)/40*1.5:1.5);
+  var cy=G-h;s+='<rect x="'+(SX-w/2)+'" y="'+cy+'" width="'+w+'" height="'+(h+2)+'" rx="2" fill="'+(n<=100?'#8b7b45':'#6b4a2e')+'"/>';
+  var cnt=Math.min(Math.floor(8+(n-60)/3),70),R=10+(n<=100?(n-60)/40*12:12+sap*24);
+  for(var q=0;q<cnt;q++){var a=q*2.399963,r=R*Math.sqrt((q+.5)/cnt);
+    s+='<ellipse cx="'+(SX+r*Math.cos(a)).toFixed(1)+'" cy="'+(cy+r*Math.sin(a)*.8).toFixed(1)+'" rx="'+(5+3*sap).toFixed(1)+'" ry="'+(3.4+2*sap).toFixed(1)+'" fill="'+(q%3?'#7cb04f':'#a8d36d')+'" transform="rotate('+((q*37)%90-45)+' '+(SX+r*Math.cos(a)).toFixed(1)+' '+(cy+r*Math.sin(a)*.8).toFixed(1)+')"/>'}
+  if(n>=tot)for(var m=0;m<9;m++){var b=m*2.1+.5,u=R*.9*Math.sqrt((m+.5)/9);
+    s+='<circle cx="'+(SX+u*Math.cos(b)).toFixed(1)+'" cy="'+(cy+u*Math.sin(b)*.8).toFixed(1)+'" r="3.2" fill="#f0a6b8"/>'}
   return s+'</svg>';
 }
 function photoStrip(){return '<div class="strip2" data-act="photo"><div class="bg" style="background-image:url(devaru.jpg)"></div><span>'+esc(NIS)+'</span></div>'}
