@@ -8,7 +8,7 @@
 <link rel="preload" as="image" href="devaru-s.jpg">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="2026-12-28 v1.9.1">
+<meta name="app-version" content="2026-12-28 v1.9.2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="The Path">
 <meta name="mobile-web-app-capable" content="yes">
@@ -470,8 +470,11 @@ function vItem(k){
 function vPath(){
   var rd=runDays(S.D),lv=S.levels[0],tot=lv&&lv.days?lvDays(lv):192,ts=treeState(S.D,S.today,WL,tot),h=vTop('Path')+'<div class="pad" style="'+forestBg(ts.n)+'">'+photoStrip();
   h+='<div class="tcard"><div class="muted small">You are here</div><h3 style="margin:.2em 0">'+(lv?esc(lv.name):'')+'</h3>'+treeSvg(ts.n,tot)+'<div class="tsoil">'+(ts.seed?'<div>The tree is a seed again. Once you did it, once the tree grew, you can do it again.<br>Waking at 4:00: <b>'+ts.wakeRun+'</b> of 48 days brings it back.</div>':'<div>Mandala day <b>'+rd+'</b>'+(lv&&lv.days?' of '+tot:'')+'</div>')+'</div></div>'+completeCard();
+  var tile=function(l){var b=(l.body||'').trim();return /^https:\/\/\S+$/.test(b)?'<div class="card tap" data-act="ourl" data-u="'+esc(b)+'"><span>'+esc(l.title)+'</span><span class="muted">▶</span></div>':'<div class="card tap" data-act="open" data-k="'+l.key+'"><span>'+esc(l.title)+'</span><span class="muted">›</span></div>'};
+  var PL=libList('path',''),isV=function(l){return /^https:\/\/\S+$/.test((l.body||'').trim())};
+  PL.filter(isV).forEach(function(l){h+=tile(l)});
   h+='<div class="card tap" data-act="more" data-k="levels"><span>Levels</span><span class="muted">›</span></div>';
-  libList('path','').forEach(function(l){var b=(l.body||'').trim();if(/^https:\/\/\S+$/.test(b))h+='<div class="card tap" data-act="ourl" data-u="'+esc(b)+'"><span>'+esc(l.title)+'</span><span class="muted">▶</span></div>';else h+='<div class="card tap" data-act="open" data-k="'+l.key+'"><span>'+esc(l.title)+'</span><span class="muted">›</span></div>'});
+  PL.filter(function(l){return !isV(l)}).forEach(function(l){h+=tile(l)});
   return h+'</div>'+bar();
 }
 function forestBg(n){var f=Math.max(0,Math.min(1,(n-30)/60));if(f<=0)return '';return 'background:linear-gradient(180deg,rgba(60,110,50,'+(.28*f).toFixed(2)+'),rgba(30,70,30,'+(.18*f).toFixed(2)+'));min-height:70vh'}
