@@ -8,7 +8,7 @@
 <link rel="preload" as="image" href="devaru-s.jpg">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="2026-12-28 v1.9.2">
+<meta name="app-version" content="2026-12-28 v1.9.3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="The Path">
 <meta name="mobile-web-app-capable" content="yes">
@@ -710,6 +710,14 @@ document.addEventListener('change',function(e){
   else if(t.getAttribute&&t.getAttribute('data-nk')){ev('num',t.getAttribute('data-nk'),t.value);var av=$('#avg');if(av)av.innerHTML=avgHtml(S.D.nums[S.view]||{})}
 });
 window.addEventListener('hashchange',function(){var h=(location.hash||'').replace('#','');if(h&&h!==BID){BID=h;try{localStorage.setItem('pt_id',h)}catch(e){}}});
+function chkUpdate(){
+  fetch('index.html?fresh='+Date.now()).then(function(r){return r.text()}).then(function(t){
+    var m=t.match(/name="app-version" content="([^"]+)"/),cur=document.querySelector('meta[name=app-version]').content;
+    if(m&&m[1]!==cur){if(S.mode==='pin'||S.mode==='setup')location.reload();else toast('New version ready. Close and open the app once.')}
+  }).catch(function(){});
+}
+window.addEventListener('load',function(){setTimeout(chkUpdate,1500)});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&(S.mode==='pin'||S.mode==='setup'))chkUpdate()});
 if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('message',function(e){if(e.data==='updated'&&(S.mode==='pin'||S.mode==='setup'))location.reload()});
   window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
