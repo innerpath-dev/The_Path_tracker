@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#2a1f17">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" as="image" href="devaru-s.jpg">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="2026-12-20 v1.8">
+<meta name="app-version" content="2026-12-28 v1.9">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="The Path">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,7 +17,7 @@
 :root{--bg:#2a1f17;--card:#382a1f;--card2:#473527;--tx:#f6ecda;--mu:#bba993;--ac:#e0aa48;--ac2:#e0aa48;--ok:#9fcf8a;--ln:#54402f}
 #app.t-path{--ac2:#9fcf8a}#app.t-steady{--ac2:#86b7cc}#app.t-mind{--ac2:#c0a4e4}#app.t-more{--ac2:#d4b370}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+html,body{overflow-x:hidden;overscroll-behavior-y:contain;margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 #app{max-width:640px;margin:0 auto;min-height:100vh;padding-bottom:84px}
 h1,h2,h3,h4{margin:.6em 0 .3em;font-weight:600}
 h2{font-size:1.25rem}h3{font-size:1.05rem}h4{font-size:1rem;color:var(--ac2)}
@@ -42,6 +43,10 @@ textarea{min-height:90px}
 .tabbar div{display:flex;width:100%;max-width:640px}
 .tabbar button{flex:1;border:0;border-radius:0;background:none;padding:10px 2px;color:var(--mu);font-size:.82rem}
 .tabbar button.on{color:var(--ac);font-weight:600}
+.datebar.stk{position:sticky;top:63px;z-index:4;background:var(--bg);margin:0 -14px;padding:6px 14px;border-bottom:1px solid var(--ln)}
+.typing .tabbar{display:none}
+.box.on::before{content:"✓ "}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#000c;color:#f6ecda;padding:9px 16px;border-radius:20px;font-size:.9rem;z-index:50;pointer-events:none;display:none}
 .datebar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}
 .datebar .d{font-weight:600}
 .hdr,.item{display:flex;align-items:center;gap:6px}
@@ -80,7 +85,7 @@ textarea{min-height:90px}
 .stats b{display:block;font-size:1.4rem;color:var(--ac)}
 .pinwrap{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;align-items:center;background:radial-gradient(ellipse at 50% 0,#2b1c10,#0f0a07 72%)}
 .pinhero{position:relative;width:100%;max-width:640px;height:min(34vh,58vw);overflow:hidden;flex:none}
-.pinhero .bgi{position:absolute;inset:-24px;background:url(devaru.jpg) center/cover;filter:blur(20px) brightness(.45)}
+.pinhero .bgi{position:absolute;inset:-24px;background:url(devaru-s.jpg) center/cover;filter:blur(20px) brightness(.45)}
 .pinhero img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;display:block}
 .pinhero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(transparent,#0f0a07)}
 .pinline{text-align:center;padding:10px 16px 2px;color:#e8d3a8;font-size:1.12rem;letter-spacing:.4px;flex:none}
@@ -119,6 +124,7 @@ details>summary{cursor:pointer;color:var(--mu);margin:8px 0}
 <div id="app"></div>
 <script>
 //CORE-START
+var WL='04:10';function wlt(){return WL.replace(/^0/,'')}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function inl(s){return s.replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>').replace(/\[([^\]]+)\]\(#([\w\-]+)\)/g,'<a data-act="open" data-k="$2">$1</a>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*([^*\n]+)\*/g,'<i>$1</i>')}
 function md(t){
@@ -169,7 +175,7 @@ function chainItems(items){return items.filter(function(i){return i.active&&i.ch
 function mCheck(D,items,d){
   var issues=[],t=D.tick[d]||{};
   chainItems(items).forEach(function(i){if(!t[i.key])issues.push(i.name+' is not ticked')});
-  var h=D.hour[d];if(h&&h>'04:10')issues.push('wake time is after 4:10 ('+h+')');
+  var h=D.hour[d];if(h&&h>WL)issues.push('wake time is after '+wlt()+' ('+h+')');
   return issues;
 }
 function mstart(D,items){
@@ -201,7 +207,7 @@ function streaks(D,key,today){
 }
 function wakeOk(D,d,lim){return !!(D.tick[d]&&D.tick[d].wake&&(!D.hour[d]||D.hour[d]<=lim))}
 function treeState(D,today,lim,total){
-  lim=lim||'04:10';total=total||192;
+  lim=lim||WL;total=total||192;
   var days=Object.keys(D.mc).concat(Object.keys(D.mb)).sort();
   var rd=runDays(D);
   if(!days.length)return {n:0,seed:false,done:false,rd:0,wakeRun:0};
@@ -232,7 +238,7 @@ var NISM='Unwavering steadiness of mind, focus, and purpose towards our vision o
 var REM=[['sleep','Sleep'],['wake','Waking'],['day','Day'],['grat','Gratitude'],['improve','Improve']];
 var FRESH=[['f1','Upon waking'],['f2','After freshen up'],['f3','At the missed wake-up (3:30 to 4:00), if I slept back'],['f4','After Sadhana']];
 var ENER=[['e1','Before or during Sadhana'],['e2','Morning'],['e3','Afternoon'],['e4','Evening']];
-var JT=[['idea','Idea',['Idea']],['disp','Displeasure and assumption check',['What happened','What I wanted to say, or assumed','What actually happened']],['later','Pushed to later',['Who said later','What']],['sugg','Suggested, no reply',['What I suggested','Response: accepted / pushed to later / no reply']],['said','Said and agreed',['What I said','What he said','What I will do']]];
+var JT=[['free','Free writing',['Write anything here: a story, a long paragraph, whatever is on your mind']],['idea','Idea',['Idea']],['disp','Displeasure and assumption check',['What happened','What I wanted to say, or assumed','What actually happened']],['later','Pushed to later',['Who said later','What']],['sugg','Suggested, no reply',['What I suggested','Response: accepted / pushed to later / no reply']],['said','Said and agreed',['What I said','What he said','What I will do']]];
 var $=function(s){return document.querySelector(s)};
 
 function backendId(){var h=(location.hash||'').replace('#','').trim();if(h){try{localStorage.setItem('pt_id',h)}catch(e){}return h}try{return localStorage.getItem('pt_id')||''}catch(e){return ''}}
@@ -270,17 +276,27 @@ function boot(){
   try{S.outbox=JSON.parse(localStorage.getItem('pt_out')||'[]')}catch(e){S.outbox=[]}
   S.mode='pin';render();
 }
+function applyBoot(r){
+  S.items=r.items.filter(function(i){return i.active}).sort(function(a,b){return a.order-b.order});
+  S.lib=r.lib;S.lm={};r.lib.forEach(function(l){S.lm[l.key]=l});
+  WL=((S.lm['wake-limit']&&S.lm['wake-limit'].body)||'04:10').trim()||'04:10';
+  S.levels=r.levels.sort(function(a,b){return a.order-b.order});S.sched=r.schedule;
+  S.events=r.log.slice();S.today=ymd(new Date());
+  S.outbox.forEach(function(o){S.events.push([o.at,o.date,o.kind,o.key,String(o.value),o.extra])});
+  S.D=derive(S.events,S.items);
+}
+function editing(){var a=document.activeElement;return a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)}
 function doBootstrap(){
-  S.mode='load';render();
+  var cached=null;try{cached=JSON.parse(localStorage.getItem('pt_cache')||'null')}catch(e){}
+  if(cached&&cached.items){applyBoot(cached);S.view=S.today;S.mode='main';S.tab='daily';S.nav=[];render();armBack()}
+  else{S.mode='load';render()}
   api({action:'bootstrap',token:S.tok}).then(function(r){
-    if(!r.ok){S.mode='pin';S.pin.err=r.error==='auth'?'':r.error;return render()}
-    S.items=r.items.filter(function(i){return i.active}).sort(function(a,b){return a.order-b.order});
-    S.lib=r.lib;S.lm={};r.lib.forEach(function(l){S.lm[l.key]=l});
-    S.levels=r.levels.sort(function(a,b){return a.order-b.order});S.sched=r.schedule;
-    S.events=r.log;S.today=ymd(new Date());S.view=S.today;
-    S.outbox.forEach(function(o){S.events.push([o.at,o.date,o.kind,o.key,String(o.value),o.extra])});
-    S.D=derive(S.events,S.items);S.mode='main';S.tab='daily';S.nav=[];render();flush();
-  }).catch(function(){S.mode='pin';S.pin.err='No connection. Try again.';render()});
+    if(!r.ok){if(!cached){S.mode='pin';S.pin.err=r.error==='auth'?'':r.error;render()}return}
+    try{localStorage.setItem('pt_cache',JSON.stringify({items:r.items,lib:r.lib,levels:r.levels,schedule:r.schedule,log:r.log}))}catch(e){}
+    var first=!cached,v=S.view;applyBoot(r);S.view=first?S.today:(v||S.today);
+    if(first){S.mode='main';S.tab='daily';S.nav=[];render();armBack()}else if(!editing())render();
+    flush();
+  }).catch(function(){if(!cached){S.mode='pin';S.pin.err='No connection. Try again.';render()}else{S.status='Offline: showing the last saved view';chip()}});
 }
 function submitPin(){
   var kind=S.mode==='pin'?'app':S.pin.kind,pin=S.pin.val;if(!pin)return;
@@ -342,7 +358,7 @@ function treeSvg(n,tot){
     s+='<circle cx="'+(SX+u*Math.cos(b)).toFixed(1)+'" cy="'+(cy+u*Math.sin(b)*.8).toFixed(1)+'" r="3.2" fill="#f0a6b8"/>'}
   return s+'</svg>';
 }
-function photoStrip(){return '<div class="strip2" data-act="photo"><div class="bg" style="background-image:url(devaru.jpg)"></div><span>'+esc(NIS)+'</span></div>'}
+function photoStrip(){return '<div class="strip2" data-act="photo"><div class="bg" style="background-image:url(devaru-s.jpg)"></div><span>'+esc(NIS)+'</span></div>'}
 
 // ---------- screens ----------
 function vSetup(){return '<div class="pad"><h2>The Path Tracker</h2><p class="muted">Paste your backend code once (it is saved on this phone). Or open the app link that already ends with it.</p><input type="text" id="bid" placeholder="Backend code"><p><button class="pri" data-act="setid">Save</button></p></div>'}
@@ -351,7 +367,7 @@ function pinPad(){
   k+='<button data-act="key" data-v="back">⌫</button><button data-act="key" data-v="0">0</button><button class="pri" data-act="key" data-v="ok">OK</button>';
   return '<div class="dots">'+'●'.repeat(S.pin.val.length)+'</div><div class="err">'+esc(S.pin.err)+'</div><div class="pad3">'+k+'</div>';
 }
-function vPin(){return '<div class="pinwrap"><div class="pinline top1">'+esc(NIS)+'</div><div class="pinhero"><div class="bgi"></div><img src="devaru.jpg" alt=""></div><div class="pinline yg">'+esc(YOG)+'<div class="ygm">'+esc(YOGH)+'</div></div><div class="pinbot">'+pinPad()+'</div></div>'}
+function vPin(){return '<div class="pinwrap"><div class="pinline top1">'+esc(NIS)+'</div><div class="pinhero"><div class="bgi"></div><img src="devaru-s.jpg" alt="" fetchpriority="high" decoding="async"></div><div class="pinline yg">'+esc(YOG)+'<div class="ygm">'+esc(YOGH)+'</div></div><div class="pinbot">'+pinPad()+'</div></div>'}
 function vTop(title,back){
   return '<div class="top">'+(back?'<button class="ic" data-act="back">‹</button>':'')+'<div class="ttl">'+esc(title)+'</div><span class="chip" id="chip">'+esc(S.status)+'</span><button class="ic" data-act="search">⌕</button></div>';
 }
@@ -384,7 +400,7 @@ function vDaily(){
       '<p class="small muted">If you did the practices and only forgot to tick, open that day and tick them.</p>'+
       '<p><button class="sm" data-act="gotoday" data-d="'+m+'">Open '+esc(dlabel(m))+' to tick</button></p></div></div>'+bar();
   }
-  h+='<div class="datebar"><button class="sm" data-act="dnav" data-v="-1">‹</button><div class="d">'+esc(dlabel(d))+'</div><button class="sm" data-act="dnav" data-v="1">›</button></div>';
+  h+='<div class="datebar stk"><button class="sm" data-act="dnav" data-v="-1">‹</button><div class="d">'+esc(dlabel(d))+'</div><button class="sm" data-act="dnav" data-v="1">›</button></div>';
   var y=addD(S.today,-1),ys='';
   if(d===S.today){ys=D.mc[y]?'Yesterday: Mandala counted ✓':(D.mb[y]!==undefined?'Yesterday: Mandala was marked broken':'Yesterday: '+Object.keys(D.tick[y]||{}).filter(function(k){return D.tick[y][k]}).length+' items ticked');h+='<p class="chip">'+esc(ys)+'</p>'}
   var wk=libList('wake','');
@@ -397,10 +413,10 @@ function vDaily(){
       '<button class="nb'+((D.note[d]&&D.note[d][it.key])?' has':'')+'" data-act="note" data-k="'+it.key+'">✎</button></div>';
     if(it.key==='wake'){
       var hr=D.hour[d]||'';
-      var hr2=D.hour[d]||'',late2=hr2&&hr2>'04:10'&&t.wake,lr2=D.late&&D.late[d],edit=(d!==S.today)||!hr2||(late2&&lr2);
+      var hr2=D.hour[d]||'',late2=hr2&&hr2>WL&&t.wake,lr2=D.late&&D.late[d],edit=(d!==S.today)||!hr2||(late2&&lr2);
       if(t.wake||d!==S.today){
-        h+='<div class="small muted" style="padding:4px 0">Wake time '+(edit?'<input type="time" id="hr" value="'+esc(hr2)+'" style="width:130px;display:inline-block;padding:6px">':'<b style="color:var(--tx)">'+esc(hr2)+'</b>')+(late2?' <span style="color:#e5a86a">After 4:10 the day cannot count as a Mandala day. The practice still counts.</span>':'')+'</div>';
-        if(late2&&!lr2&&d===S.today)h+='<div class="warn"><b>It is after 4:10. What happened?</b><textarea id="lw" placeholder="In your own words"></textarea><p><button class="pri sm" data-act="latesave" data-d="'+d+'">Save</button></p><div class="small muted">After you save, you can edit the time.</div></div>';
+        h+='<div class="small muted" style="padding:4px 0">Wake time '+(edit?'<input type="time" id="hr" value="'+esc(hr2)+'" style="width:130px;display:inline-block;padding:6px">':'<b style="color:var(--tx)">'+esc(hr2)+'</b>')+(late2?' <span style="color:#e5a86a">After '+wlt()+' the day cannot count as a Mandala day. The practice still counts.</span>':'')+'</div>';
+        if(late2&&!lr2&&d===S.today)h+='<div class="warn"><b>It is after '+wlt()+'. What happened?</b><textarea id="lw" placeholder="In your own words"></textarea><p><button class="pri sm" data-act="latesave" data-d="'+d+'">Save</button></p><div class="small muted">After you save, you can edit the time.</div></div>';
       }
     }
     if(S.open[it.key]){h+='<div class="npanel"><textarea id="nt" data-k="'+it.key+'" placeholder="A small note for '+esc(d)+' (for example cycles done)">'+esc((D.note[d]&&D.note[d][it.key])||'')+'</textarea><p><button class="sm pri" data-act="savenote" data-k="'+it.key+'">Save note</button></p></div>'}
@@ -415,27 +431,26 @@ function mandalaBtn(){
   if(D.mb[d]!==undefined)return '<div class="card ctr muted">This day was marked broken. <span class="lnk" data-act="mundo2">undo</span></div>';
   return '<button class="pri big" data-act="mandala">Today Mandala counts</button>';
 }
+function remSel(s){var v=S.D.rem[S.view]&&S.D.rem[S.view][s];return v?v.split('|').filter(Boolean):[]}
 function vRemarks(){
   var D=S.D,d=S.view,h='<h3>Remarks</h3>';
   REM.forEach(function(r){
-    var bx=bullets(lb('boxes-'+r[0]));
+    var bx=bullets(lb('boxes-'+r[0])),sel=remSel(r[0]);
     h+='<h4>'+r[1]+'</h4>';
-    if(bx.length){h+='<div class="small muted">This is about (tick all that apply)</div><div class="boxes">'+bx.map(function(b){var on=(S.rsel[r[0]]||[]).indexOf(b)>=0;return '<div class="box'+(on?' on':'')+'" data-act="rbox" data-s="'+r[0]+'" data-b="'+esc(b)+'">'+esc(b)+'</div>'}).join('')+'</div>'}
-    var sv=D.rem[d]&&D.rem[d][r[0]];if(sv)h+='<div class="small muted">Saved: '+esc(sv.split('|').join(' · '))+'</div>';
+    if(bx.length){h+='<div class="small muted">This is about (tick all that apply; saved as you tap; double-tap to remove)</div><div class="boxes">'+bx.map(function(b){return '<div class="box'+(sel.indexOf(b)>=0?' on':'')+'" data-act="rbox" data-s="'+r[0]+'" data-b="'+esc(b)+'">'+esc(b)+'</div>'}).join('')+'</div>'}
   });
   h+='<h4>Write the details here</h4><textarea id="rt" placeholder="">'+esc(S.rtext)+'</textarea>';
   (D.details[d]||[]).forEach(function(x){h+='<div class="card small" style="margin:6px 0">'+esc(x.t)+'<div class="muted">'+esc(x.at.slice(11,16))+'</div></div>'});
-  return h+'<p><button class="pri" data-act="rsave">Save remarks</button></p>';
+  return h+'<p><button class="pri" data-act="rsave">Save details</button></p>';
 }
 function vNums(){
   var D=S.D,d=S.view,n=D.nums[d]||{},h='<div class="card"><h4 style="margin-top:0">Numbers</h4><h3 class="nh">Freshness</h3>';
-  FRESH.forEach(function(f){h+='<div class="num"><span>'+f[1]+'</span><input type="number" inputmode="numeric" data-nk="'+f[0]+'" value="'+esc(n[f[0]]||'')+'"></div>'});
+  FRESH.forEach(function(f){h+='<div class="num"><span>'+f[1]+'</span><input type="number" step="any" inputmode="decimal" enterkeyhint="next" data-nk="'+f[0]+'" value="'+esc(n[f[0]]||'')+'"></div>'});
   h+='<h3 class="nh">Energy</h3>';
-  ENER.forEach(function(f){h+='<div class="num"><span>'+f[1]+'</span><input type="number" inputmode="numeric" data-nk="'+f[0]+'" value="'+esc(n[f[0]]||'')+'"></div>'});
-  var v=ENER.map(function(f){return parseFloat(n[f[0]])}).filter(function(x){return !isNaN(x)});
-  if(v.length)h+='<p class="small">Average energy: <b>'+Math.round(v.reduce(function(a,b){return a+b},0)/v.length)+'</b></p>';
-  return h+'</div>';
+  ENER.forEach(function(f){h+='<div class="num"><span>'+f[1]+'</span><input type="number" step="any" inputmode="decimal" enterkeyhint="next" data-nk="'+f[0]+'" value="'+esc(n[f[0]]||'')+'"></div>'});
+  return h+'<p class="small" id="avg">'+avgHtml(n)+'</p></div>';
 }
+function avgHtml(n){var v=ENER.map(function(f){return parseFloat(n[f[0]])}).filter(function(x){return !isNaN(x)});return v.length?'Average energy: <b>'+Math.round(v.reduce(function(a,b){return a+b},0)/v.length)+'</b>':''}
 function vItem(k){
   var it=S.items.filter(function(i){return i.key===k})[0];if(!it)return vTop('Item',true);
   var st=streaks(S.D,k,S.today),m=S.month||S.today.slice(0,7),p=m.split('-'),first=new Date(+p[0],+p[1]-1,1,12);
@@ -453,7 +468,7 @@ function vItem(k){
     '<div class="datebar" style="margin-top:14px"><button class="sm" data-act="mnav" data-v="-1">‹</button><div class="d">'+nm+' '+p[0]+'</div><button class="sm" data-act="mnav" data-v="1">›</button></div><div class="cal">'+cells+'</div></div>';
 }
 function vPath(){
-  var rd=runDays(S.D),lv=S.levels[0],tot=lv&&lv.days?lvDays(lv):192,ts=treeState(S.D,S.today,'04:10',tot),h=vTop('Path')+'<div class="pad" style="'+forestBg(ts.n)+'">'+photoStrip();
+  var rd=runDays(S.D),lv=S.levels[0],tot=lv&&lv.days?lvDays(lv):192,ts=treeState(S.D,S.today,WL,tot),h=vTop('Path')+'<div class="pad" style="'+forestBg(ts.n)+'">'+photoStrip();
   h+='<div class="tcard"><div class="muted small">You are here</div><h3 style="margin:.2em 0">'+(lv?esc(lv.name):'')+'</h3>'+treeSvg(ts.n,tot)+'<div class="tsoil">'+(ts.seed?'<div>The tree is a seed again. Once you did it, once the tree grew, you can do it again.<br>Waking at 4:00: <b>'+ts.wakeRun+'</b> of 48 days brings it back.</div>':'<div>Mandala day <b>'+rd+'</b>'+(lv&&lv.days?' of '+tot:'')+'</div>')+'</div></div>'+completeCard();
   h+='<div class="card tap" data-act="more" data-k="levels"><span>Levels</span><span class="muted">›</span></div>';
   libList('path','').forEach(function(l){var b=(l.body||'').trim();if(/^https:\/\/\S+$/.test(b))h+='<div class="card tap" data-act="ourl" data-u="'+esc(b)+'"><span>'+esc(l.title)+'</span><span class="muted">▶</span></div>';else h+='<div class="card tap" data-act="open" data-k="'+l.key+'"><span>'+esc(l.title)+'</span><span class="muted">›</span></div>'});
@@ -499,7 +514,7 @@ function allLv(){var base=S.levels.slice(),ex=(S.D.newlv||[]),r=[];base.forEach(
 function lvDays(l){var o=S.D.lvl&&S.D.lvl[l.key];return o&&o.days?o.days:l.days}
 function completeCard(){
   var lv=S.levels[0];if(!lv||!lv.days)return '';
-  var ts=treeState(S.D,S.today,'04:10',lvDays(lv));if(!ts.done)return '';
+  var ts=treeState(S.D,S.today,WL,lvDays(lv));if(!ts.done)return '';
   return '<div class="card ctr"><h3>Level complete</h3>'+md(lb('level-complete')||'You completed this level. Do not relax too much. The next chapter opens.')+'</div>'+(lb('reminders')?'<div class="card">'+md(lb('reminders'))+'</div>':'');
 }
 function vLevels(){
@@ -531,10 +546,10 @@ function vJob(){
   if(S.jobForm){
     var f=JT.filter(function(x){return x[0]===S.jobForm})[0];
     h+='<h3>'+esc(f[1])+'</h3><div class="muted small">'+esc(S.today)+'</div>';
-    f[2].forEach(function(lab,i){h+='<p class="small muted" style="margin-bottom:2px">'+esc(lab)+'</p><textarea id="jf'+i+'"></textarea>'});
+    f[2].forEach(function(lab,i){h+=(f[0]==='free'?'':'<p class="small muted" style="margin-bottom:2px">'+esc(lab)+'</p>')+'<textarea id="jf'+i+'"'+(f[0]==='free'?' placeholder="'+esc(lab)+'" style="min-height:52vh"':'')+'></textarea>'});
     return h+'<p><button class="pri" data-act="jobsave">Save</button> <button data-act="jobcancel">Cancel</button></p></div>';
   }
-  h+='<div class="boxes">'+JT.map(function(x){return '<button data-act="jobnew" data-k="'+x[0]+'">+ '+esc(x[1])+'</button>'}).join('')+'</div>';
+  h+='<button class="pri big" data-act="jobnew" data-k="free">+ Free writing</button><div class="boxes">'+JT.slice(1).map(function(x){return '<button data-act="jobnew" data-k="'+x[0]+'">+ '+esc(x[1])+'</button>'}).join('')+'</div>';
   libList('job','').forEach(function(l){h+='<div class="card tap" data-act="open" data-k="'+l.key+'"><span>'+esc(l.title)+'</span><span class="muted">›</span></div>'});
   h+='<h3>Notes</h3>';
   if(!S.jobNotes)h+='<p class="muted">Loading…</p>';
@@ -561,7 +576,7 @@ function vOverlay(){
   if(o==='search'){
     var q=S.qs.toLowerCase(),res='';
     if(q.length>1){
-      S.lib.filter(function(l){return (l.title+' '+l.body).toLowerCase().indexOf(q)>=0&&!/^boxes-/.test(l.key)}).slice(0,30).forEach(function(l){res+='<div class="sr" data-act="open" data-k="'+l.key+'"><b>'+esc(l.title)+'</b><div class="muted small">'+esc(l.tab)+'</div></div>'});
+      S.lib.filter(function(l){return (l.title+' '+l.body).toLowerCase().indexOf(q)>=0&&!/^boxes-|^wake-limit$/.test(l.key)}).slice(0,30).forEach(function(l){res+='<div class="sr" data-act="open" data-k="'+l.key+'"><b>'+esc(l.title)+'</b><div class="muted small">'+esc(l.tab)+'</div></div>'});
       S.items.filter(function(i){return i.name.toLowerCase().indexOf(q)>=0}).forEach(function(i){res+='<div class="sr" data-act="item" data-k="'+i.key+'"><b>'+esc(i.name)+'</b><div class="muted small">item</div></div>'});
       if(!res)res='<p class="muted">Nothing found.</p>';
     }
@@ -588,6 +603,27 @@ function render(){
 }
 
 // ---------- events ----------
+var lastTap={},toastT=0;
+function toast(m){var t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t)}t.textContent=m;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(function(){t.style.display='none'},2000)}
+function confirmOff(id){var n=Date.now();if(lastTap.id===id&&n-lastTap.t<1200){lastTap={};return true}lastTap={id:id,t:n};toast('Tap again quickly to remove');return false}
+var backArmed=false,exitAt=0;
+function armBack(){if(!backArmed){try{history.pushState({pt:1},'')}catch(e){}backArmed=true}}
+window.addEventListener('popstate',function(){
+  backArmed=false;if(S.mode!=='main')return;
+  if(S.overlay){S.overlay=null;S.pin.val='';render();return armBack()}
+  if(S.jobForm){S.jobForm=null;render();return armBack()}
+  if(S.lvAdd){S.lvAdd=false;render();return armBack()}
+  if(S.nav.length){S.nav.pop();render();return armBack()}
+  if(S.tab!=='daily'){S.tab='daily';render();return armBack()}
+  var n=Date.now();
+  if(n-exitAt<2500){history.back();return}
+  exitAt=n;toast('Press back again to close');armBack();
+});
+document.addEventListener('focusin',function(e){if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName))document.body.classList.add('typing')});
+document.addEventListener('focusout',function(){setTimeout(function(){var a=document.activeElement;if(!a||!/^(INPUT|TEXTAREA)$/.test(a.tagName))document.body.classList.remove('typing')},60)});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&e.target.getAttribute&&e.target.getAttribute('data-nk')){e.preventDefault();var all=[].slice.call(document.querySelectorAll('[data-nk]')),i=all.indexOf(e.target);if(all[i+1])all[i+1].focus();else e.target.blur()}
+});
 document.addEventListener('click',function(e){
   var t=e.target.closest('[data-act]');if(!t)return;
   var act=t.getAttribute('data-act'),k=t.getAttribute('data-k'),d=t.getAttribute('data-d'),v=t.getAttribute('data-v');
@@ -610,7 +646,7 @@ document.addEventListener('click',function(e){
   if(act==='closeo'){S.overlay=null;S.pin.val='';S.pin.err='';return render()}
   if(act==='search'){S.overlay='search';S.qs='';return render()}
   if(act==='dnav'){var nd=addD(S.view,+v);if(nd<=S.today){S.view=nd;S.rsel={};S.rtext='';}return render()}
-  if(act==='tick'){S.keepScroll=sy;var on=!(S.D.tick[d]&&S.D.tick[d][k]);ev('tick',k,on?'1':'0','',d);if(k==='wake'&&on&&d===S.today){var nw=new Date(),pz=function(x){return (x<10?'0':'')+x};ev('hour','wake',pz(nw.getHours())+':'+pz(nw.getMinutes()),'',d)}return render()}
+  if(act==='tick'){S.keepScroll=sy;var on=!(S.D.tick[d]&&S.D.tick[d][k]);if(!on&&!confirmOff('t'+k+d))return;ev('tick',k,on?'1':'0','',d);if(k==='wake'&&on&&d===S.today){var nw=new Date(),pz=function(x){return (x<10?'0':'')+x};ev('hour','wake',pz(nw.getHours())+':'+pz(nw.getMinutes()),'',d)}return render()}
   if(act==='latesave'){var lt=($('#lw').value||'').trim();if(!lt)return;S.keepScroll=sy;ev('latewake','wake',lt,'',d);return render()}
   if(act==='note'){S.keepScroll=sy;S.open[k]=!S.open[k];return render()}
   if(act==='savenote'){S.keepScroll=sy;var ta=document.querySelector('#nt[data-k="'+k+'"]');ev('note',k,ta.value);S.open[k]=false;return render()}
@@ -628,11 +664,12 @@ document.addEventListener('click',function(e){
     if(!nd2||nd2<=lvDays(l0)){$('#extd').focus();return}
     if(!why){$('#extw').focus();return}
     ev('level',k,String(nd2),why,S.today);S.ext='';return render()}
-  if(act==='rbox'){S.keepScroll=sy;var s=t.getAttribute('data-s'),b=t.getAttribute('data-b'),a=S.rsel[s]=S.rsel[s]||[],i=a.indexOf(b);if(i>=0)a.splice(i,1);else a.push(b);return render()}
-  if(act==='rsave'){S.keepScroll=sy;var txt=($('#rt').value||'').trim(),n=0;
-    Object.keys(S.rsel).forEach(function(s){if(S.rsel[s].length){ev('remark',s,S.rsel[s].join('|'));n++}});
-    if(txt){ev('remark','details',txt);n++}
-    S.rsel={};S.rtext='';return render()}
+  if(act==='rbox'){var s0=t.getAttribute('data-s'),b0=t.getAttribute('data-b'),cur=remSel(s0),i0=cur.indexOf(b0);
+    if(i0>=0){if(!confirmOff('r'+s0+b0))return;cur.splice(i0,1);t.classList.remove('on')}else{cur.push(b0);t.classList.add('on')}
+    ev('remark',s0,cur.join('|'));return}
+  if(act==='rsave'){S.keepScroll=sy;var txt=($('#rt').value||'').trim();
+    if(txt)ev('remark','details',txt);
+    S.rtext='';return render()}
   if(act==='mandala'){
     var iss=mCheck(S.D,S.items,S.view);
     if(!iss.length){ev('mandala','count',S.view,'');return render()}
@@ -667,10 +704,10 @@ document.addEventListener('input',function(e){
 document.addEventListener('change',function(e){
   var t=e.target;
   if(t.id==='hr'){S.keepScroll=window.scrollY;ev('hour','wake',t.value);render()}
-  else if(t.getAttribute&&t.getAttribute('data-nk')){S.keepScroll=window.scrollY;ev('num',t.getAttribute('data-nk'),t.value);render()}
+  else if(t.getAttribute&&t.getAttribute('data-nk')){ev('num',t.getAttribute('data-nk'),t.value);var av=$('#avg');if(av)av.innerHTML=avgHtml(S.D.nums[S.view]||{})}
 });
 window.addEventListener('hashchange',function(){var h=(location.hash||'').replace('#','');if(h&&h!==BID){BID=h;try{localStorage.setItem('pt_id',h)}catch(e){}}});
-if('serviceWorker' in navigator){}
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
 boot();
 </script>
 </body>
