@@ -8,7 +8,7 @@
 <link rel="preload" as="image" href="devaru-s.jpg">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="2026-12-28 v1.9">
+<meta name="app-version" content="2026-12-28 v1.9.1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="The Path">
 <meta name="mobile-web-app-capable" content="yes">
@@ -17,7 +17,7 @@
 :root{--bg:#2a1f17;--card:#382a1f;--card2:#473527;--tx:#f6ecda;--mu:#bba993;--ac:#e0aa48;--ac2:#e0aa48;--ok:#9fcf8a;--ln:#54402f}
 #app.t-path{--ac2:#9fcf8a}#app.t-steady{--ac2:#86b7cc}#app.t-mind{--ac2:#c0a4e4}#app.t-more{--ac2:#d4b370}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{overflow-x:hidden;overscroll-behavior-y:contain;margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 #app{max-width:640px;margin:0 auto;min-height:100vh;padding-bottom:84px}
 h1,h2,h3,h4{margin:.6em 0 .3em;font-weight:600}
 h2{font-size:1.25rem}h3{font-size:1.05rem}h4{font-size:1rem;color:var(--ac2)}
@@ -707,7 +707,10 @@ document.addEventListener('change',function(e){
   else if(t.getAttribute&&t.getAttribute('data-nk')){ev('num',t.getAttribute('data-nk'),t.value);var av=$('#avg');if(av)av.innerHTML=avgHtml(S.D.nums[S.view]||{})}
 });
 window.addEventListener('hashchange',function(){var h=(location.hash||'').replace('#','');if(h&&h!==BID){BID=h;try{localStorage.setItem('pt_id',h)}catch(e){}}});
-if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.addEventListener('message',function(e){if(e.data==='updated'&&(S.mode==='pin'||S.mode==='setup'))location.reload()});
+  window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+}
 boot();
 </script>
 </body>
