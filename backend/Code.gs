@@ -1,6 +1,6 @@
 // The Path Tracker - backend (Apps Script). No IDs, PINs or personal text live in this file.
 // Script Properties hold: SHEET_ID, APP_PIN, JOB_PIN (and SESSION_SECRET, made automatically).
-var APP_VERSION = '2026-12-19 v1.1';
+var APP_VERSION = '2026-12-29 v1.2';
 
 var TABS = {
   Log:      ['Saved at', 'Date', 'Kind', 'Key', 'Value', 'Extra', 'Cid'],
@@ -87,6 +87,10 @@ function ss_() {
   if (!id) throw new Error('SHEET_ID is missing in Script Properties');
   return SpreadsheetApp.openById(id);
 }
+// The raw record tab is called 'Log (raw)'. An older sheet that still says 'Log' keeps working.
+function logSheet_(ss) {
+  return ss.getSheetByName('Log (raw)') || tab_(ss, 'Log');
+}
 function tab_(ss, name) {
   var sh = ss.getSheetByName(name);
   if (!sh) {
@@ -109,7 +113,7 @@ function now_() { return Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-
 // ---------- read everything the page needs ----------
 function bootstrap_() {
   var ss = ss_();
-  Object.keys(TABS).forEach(function (n) { tab_(ss, n); });
+  Object.keys(TABS).forEach(function (n) { if (n === 'Log') logSheet_(ss); else tab_(ss, n); });
   var items = rows_(ss.getSheetByName('Items')).filter(function (r) { return r[0] !== ''; }).map(function (r) {
     return { key: String(r[0]), name: String(r[1]), tier: String(r[2]), chain: String(r[3]).toUpperCase() === 'Y',
              order: Number(r[4]) || 0, active: String(r[5]).toUpperCase() !== 'N', kind: String(r[6] || 'tick') };
@@ -125,7 +129,7 @@ function bootstrap_() {
   });
   var cutoff = Utilities.formatDate(new Date(Date.now() - 400 * 86400000), 'Asia/Kolkata', 'yyyy-MM-dd');
   var log = [];
-  rows_(ss.getSheetByName('Log')).forEach(function (r) {
+  rows_(logSheet_(ss)).forEach(function (r) {
     var d = String(r[1]);
     if (d >= cutoff) log.push([String(r[0]), d, String(r[2]), String(r[3]), String(r[4]), String(r[5])]);
   });
@@ -137,7 +141,7 @@ function appendEvents_(events) {
   if (!events.length) return { ok: true, saved: 0 };
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
-    var sh = tab_(ss_(), 'Log');
+    var sh = logSheet_(ss_());
     var last = sh.getLastRow();
     var seen = {};
     if (last >= 2) {
