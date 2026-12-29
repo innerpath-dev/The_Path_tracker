@@ -8,7 +8,7 @@
 <link rel="preload" as="image" href="devaru-s.jpg">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="2026-12-28 v1.9.3">
+<meta name="app-version" content="2026-12-29 v1.9.4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="The Path">
 <meta name="mobile-web-app-capable" content="yes">
@@ -288,13 +288,13 @@ function applyBoot(r){
 function editing(){var a=document.activeElement;return a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)}
 function doBootstrap(){
   var cached=null;try{cached=JSON.parse(localStorage.getItem('pt_cache')||'null')}catch(e){}
-  if(cached&&cached.items){applyBoot(cached);S.view=S.today;S.mode='main';S.tab='daily';S.nav=[];render();armBack()}
+  if(cached&&cached.items){applyBoot(cached);S.view=S.today;S.mode='main';S.tab='daily';S.nav=[];render()}
   else{S.mode='load';render()}
   api({action:'bootstrap',token:S.tok}).then(function(r){
     if(!r.ok){if(!cached){S.mode='pin';S.pin.err=r.error==='auth'?'':r.error;render()}return}
     try{localStorage.setItem('pt_cache',JSON.stringify({items:r.items,lib:r.lib,levels:r.levels,schedule:r.schedule,log:r.log}))}catch(e){}
     var first=!cached,v=S.view;applyBoot(r);S.view=first?S.today:(v||S.today);
-    if(first){S.mode='main';S.tab='daily';S.nav=[];render();armBack()}else if(!editing())render();
+    if(first){S.mode='main';S.tab='daily';S.nav=[];render()}else if(!editing())render();
     flush();
   }).catch(function(){if(!cached){S.mode='pin';S.pin.err='No connection. Try again.';render()}else{S.status='Offline: showing the last saved view';chip()}});
 }
@@ -609,18 +609,24 @@ function render(){
 var lastTap={},toastT=0;
 function toast(m){var t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t)}t.textContent=m;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(function(){t.style.display='none'},2000)}
 function confirmOff(id){var n=Date.now();if(lastTap.id===id&&n-lastTap.t<1200){lastTap={};return true}lastTap={id:id,t:n};toast('Tap again quickly to remove');return false}
-var backArmed=false,exitAt=0;
-function armBack(){if(!backArmed){try{history.pushState({pt:1},'')}catch(e){}backArmed=true}}
+var hd=0,skipPop=false;
+function depth(){return (S.overlay?1:0)+(S.jobForm?1:0)+(S.lvAdd?1:0)+S.nav.length+(S.tab!=='daily'?1:0)}
+function hsync(){
+  if(S.mode!=='main')return;var dep=depth();
+  while(hd<dep){try{history.pushState({pt:1},'')}catch(e){}hd++}
+  if(hd>dep){var n=hd-dep;hd=dep;skipPop=true;history.go(-n)}
+}
+document.addEventListener('click',function(){setTimeout(hsync,0)});
 window.addEventListener('popstate',function(){
-  backArmed=false;if(S.mode!=='main')return;
-  if(S.overlay){S.overlay=null;S.pin.val='';render();return armBack()}
-  if(S.jobForm){S.jobForm=null;render();return armBack()}
-  if(S.lvAdd){S.lvAdd=false;render();return armBack()}
-  if(S.nav.length){S.nav.pop();render();return armBack()}
-  if(S.tab!=='daily'){S.tab='daily';render();return armBack()}
-  var n=Date.now();
-  if(n-exitAt<2500){history.back();return}
-  exitAt=n;toast('Press back again to close');armBack();
+  if(skipPop){skipPop=false;return}
+  if(hd>0)hd--;
+  if(S.mode!=='main')return;
+  if(S.overlay){S.overlay=null;S.pin.val='';return render()}
+  if(S.jobForm){S.jobForm=null;return render()}
+  if(S.lvAdd){S.lvAdd=false;return render()}
+  if(S.nav.length){S.nav.pop();return render()}
+  if(S.tab!=='daily'){S.tab='daily';render()}
+  if(hd>0&&depth()===0){var n=hd;hd=0;skipPop=true;history.go(-n)}
 });
 document.addEventListener('focusin',function(e){if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName))document.body.classList.add('typing')});
 document.addEventListener('focusout',function(){setTimeout(function(){var a=document.activeElement;if(!a||!/^(INPUT|TEXTAREA)$/.test(a.tagName))document.body.classList.remove('typing')},60)});
