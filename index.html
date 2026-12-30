@@ -8,14 +8,14 @@
 <link rel="preload" as="image" href="devaru-s.jpg">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="2026-12-29 v1.9.4">
+<meta name="app-version" content="2026-12-30 v1.10">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="The Path">
 <meta name="mobile-web-app-capable" content="yes">
 <title>The Path Tracker</title>
 <style>
 :root{--bg:#2a1f17;--card:#382a1f;--card2:#473527;--tx:#f6ecda;--mu:#bba993;--ac:#e0aa48;--ac2:#e0aa48;--ok:#9fcf8a;--ln:#54402f}
-#app.t-path{--ac2:#9fcf8a}#app.t-steady{--ac2:#86b7cc}#app.t-mind{--ac2:#c0a4e4}#app.t-more{--ac2:#d4b370}
+#app.t-path{--ac2:#9fcf8a}#app.t-steady{--ac2:#86b7cc}#app.t-mind{--ac2:#c0a4e4}#app.t-more{--ac2:#d4b370}#app.t-job{--ac2:#d4b370}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 #app{max-width:640px;margin:0 auto;min-height:100vh;padding-bottom:84px}
@@ -228,6 +228,14 @@ function nextSched(sched,doneFn,nowMin){
   if(idx<0)return {now:c[0],next:c[1]||null};
   return {now:c[idx],next:c[idx+1]||null};
 }
+function fmtT(m){var h=Math.floor(m/60)%24,mm=m%60,ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+(mm<10?'0':'')+mm+' '+ap}
+function planStrip(sched,nowMin,prac){
+  var L=sched.filter(function(x){return /^p-/.test(x.item)&&(x.item==='p-all'||x.item===(prac?'p-prac':'p-other'))}).sort(function(a,b){return a.minute-b.minute});
+  if(!L.length)return null;
+  var i=-1;L.forEach(function(x,j){if(x.minute<=nowMin)i=j});
+  var now=i<0?L[L.length-1]:L[i],nx=L[i+1]||L[0];
+  return {now:now,next:nx,seva:nowMin>=540&&nowMin<1020};
+}
 //CORE-END
 
 var S={mode:'boot',tab:'daily',nav:[],tok:'',jtok:'',items:[],lib:[],lm:{},levels:[],sched:[],events:[],today:'',view:'',D:{tick:{},hour:{},note:{},rem:{},details:{},nums:{},mc:{},mb:{},reason:{}},
@@ -305,7 +313,7 @@ function submitPin(){
     S.pin.val='';
     if(!r.ok){S.pin.err=r.error;return render()}
     S.pin.err='';
-    if(kind==='job'){S.jtok=r.token;S.overlay=null;S.nav=[{t:'job'}];loadJob();render()}
+    if(kind==='job'){S.jtok=r.token;S.overlay=null;S.tab='job';S.nav=[];loadJob();render()}
     else{S.tok=r.token;doBootstrap()}
   }).catch(function(){S.pin.err='No connection. Try again.';render()});
 }
@@ -372,7 +380,7 @@ function vTop(title,back){
   return '<div class="top">'+(back?'<button class="ic" data-act="back">‹</button>':'')+'<div class="ttl">'+esc(title)+'</div><span class="chip" id="chip">'+esc(S.status)+'</span><button class="ic" data-act="search">⌕</button></div>';
 }
 function bar(){
-  var t=[['daily','Daily'],['path','Path'],['steady','Steady'],['mind','Mind'],['more','More']];
+  var t=[['daily','Daily'],['path','Path'],['steady','Steady'],['mind','Mind'],['job','Job'],['more','More']];
   return '<div class="tabbar"><div>'+t.map(function(x){return '<button class="'+(S.tab===x[0]&&!S.nav.length?'on':'')+'" data-act="tab" data-k="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div></div>';
 }
 function vEntry(k){
@@ -403,6 +411,13 @@ function vDaily(){
   h+='<div class="datebar stk"><button class="sm" data-act="dnav" data-v="-1">‹</button><div class="d">'+esc(dlabel(d))+'</div><button class="sm" data-act="dnav" data-v="1">›</button></div>';
   var y=addD(S.today,-1),ys='';
   if(d===S.today){ys=D.mc[y]?'Yesterday: Mandala counted ✓':(D.mb[y]!==undefined?'Yesterday: Mandala was marked broken':'Yesterday: '+Object.keys(D.tick[y]||{}).filter(function(k){return D.tick[y][k]}).length+' items ticked');h+='<p class="chip">'+esc(ys)+'</p>'}
+  if(d===S.today&&S.lm['plan-full']){
+    var pn=new Date(),pm=pn.getHours()*60+pn.getMinutes(),tk=S.D.tick[S.today]||{},prac=!(tk.surya&&tk.yoga),ps=planStrip(S.sched||[],pm,prac);
+    if(ps){h+='<div class="tile" data-act="open" data-k="plan-full"><b>Today\'s plan</b> <span class="muted">›</span>'+
+      (ps.seva?'<div class="small">Seva: Isha Kriya and temple only</div>':'<div class="small">Now: '+esc(fmtT(ps.now.minute))+' '+esc(ps.now.label)+'</div>')+
+      '<div class="small muted">Next: '+esc(fmtT(ps.next.minute))+' '+esc(ps.next.label)+'</div>'+
+      (pm>=1020&&pm<1230?'<div class="small muted">Suggestion: '+(prac?'practice evening':'other-day evening')+'</div>':'')+'</div>'}
+  }
   var wk=libList('wake','');
   if(wk.length)h+='<div class="tile" data-act="list" data-tab="wake" data-g="" data-t="How do I wake at 4:00?"><b>How do I wake at 4:00?</b> <span class="muted">›</span></div>';
   if(lb('touches-line'))h+='<p class="touch" data-act="list" data-tab="wake" data-g="" data-t="How do I wake at 4:00?"><i>'+esc(lb('touches-line').replace(/\*/g,''))+'</i></p>';
@@ -482,7 +497,7 @@ function vSteady(){
   var h=vTop('Steady')+'<div class="pad">',idl=lb('identity');
   if(idl){var rl=idl.match(/\[([^\]]+)\]\(#([\w\-]+)\)\s*$/),body=rl?idl.replace(rl[0],'').trim():idl;h+='<div class="card ctr idl">'+md(body)+'</div>'+(rl?'<p class="rootl">'+inl(rl[0])+'</p>':'')}
   var nowMin=new Date().getHours()*60+new Date().getMinutes(),t=S.D.tick[S.today]||{};
-  var ns=nextSched(S.sched,function(i){return t[i]},nowMin);
+  var ns=nextSched((S.sched||[]).filter(function(x){return !/^p-/.test(x.item)}),function(i){return t[i]},nowMin);
   if(ns.now){h+='<div class="card"><div class="muted small">Now</div><h3>'+esc(ns.now.label)+'</h3>'+(S.lm['start-'+ns.now.item]?'<button class="pri" data-act="open" data-k="start-'+ns.now.item+'">Start</button>':'')+(ns.next?'<div class="muted small" style="margin-top:8px">Next: '+esc(ns.next.label)+'</div>':'')+'</div>'}
   [['steady','cards','What\'s happening?'],['steady','immune','Immune'],['steady','free','Free time']].forEach(function(x){
     h+='<div class="card tap" data-act="list" data-tab="'+x[0]+'" data-g="'+x[1]+'" data-t="'+esc(x[2])+'"><span>'+esc(x[2])+'</span><span class="muted">›</span></div>'});
@@ -496,7 +511,7 @@ function vMind(){
 }
 function vMore(){
   var h=vTop('More')+'<div class="pad">';
-  [['dash','Dashboard'],['levels','Levels'],['job','Job'],['add','Add a new item'],['search','Search']].forEach(function(x){
+  [['dash','Dashboard'],['levels','Levels'],['add','Add a new item'],['search','Search']].forEach(function(x){
     h+='<div class="card tap" data-act="more" data-k="'+x[0]+'"><span>'+x[1]+'</span><span class="muted">›</span></div>'});
   return h+'<p class="muted small ctr">v'+esc(document.querySelector('meta[name=app-version]').content)+'</p></div>'+bar();
 }
@@ -545,7 +560,7 @@ function vAdd(){
   return h+'<p>Added ✓</p></div>';
 }
 function vJob(){
-  var h=vTop('Job',true)+'<div class="pad">';
+  var h=vTop('Job',false)+'<div class="pad">';
   if(S.jobForm){
     var f=JT.filter(function(x){return x[0]===S.jobForm})[0];
     h+='<h3>'+esc(f[1])+'</h3><div class="muted small">'+esc(S.today)+'</div>';
@@ -558,7 +573,7 @@ function vJob(){
   if(!S.jobNotes)h+='<p class="muted">Loading…</p>';
   else if(!S.jobNotes.length)h+='<p class="muted">No notes yet.</p>';
   S.jobNotes&&S.jobNotes.forEach(function(n){var f=JT.filter(function(x){return x[0]===n.type})[0];h+='<div class="card small"><b>'+esc(f?f[1]:n.type)+'</b> <span class="muted">'+esc(n.date)+'</span>'+[n.a,n.b,n.c].map(function(x,i){return x?'<div>'+(f&&f[2][i]&&f[2].length>1?'<span class="muted">'+esc(f[2][i])+': </span>':'')+esc(x)+'</div>':''}).join('')+'</div>'});
-  return h+'</div>';
+  return h+'</div>'+bar();
 }
 function vMain(){
   var top=S.nav[S.nav.length-1];
@@ -571,7 +586,7 @@ function vMain(){
     if(top.t==='add')return vAdd();
     if(top.t==='job')return vJob();
   }
-  return ({daily:vDaily,path:vPath,steady:vSteady,mind:vMind,more:vMore})[S.tab]();
+  return ({daily:vDaily,path:vPath,steady:vSteady,mind:vMind,job:vJob,more:vMore})[S.tab]();
 }
 function vOverlay(){
   var o=S.overlay;if(!o)return '';
@@ -645,7 +660,9 @@ document.addEventListener('click',function(e){
     else if(S.pin.val.length<10)S.pin.val+=v;
     S.pin.err='';return render();
   }
-  if(act==='tab'){S.tab=k;S.nav=[];S.overlay=null;return render()}
+  if(act==='tab'){S.nav=[];S.overlay=null;
+    if(k==='job'){if(!S.jtok){S.overlay='jobpin';S.pin={val:'',err:'',kind:'job'};return render()}S.tab='job';loadJob();return render()}
+    S.tab=k;return render()}
   if(act==='back'){S.nav.pop();return render()}
   if(act==='open'){S.overlay=null;S.nav.push({t:'entry',k:k});return render()}
   if(act==='list'){S.nav.push({t:'list',tab:t.getAttribute('data-tab'),g:t.getAttribute('data-g'),title:t.getAttribute('data-t')});return render()}
