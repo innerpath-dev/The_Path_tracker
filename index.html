@@ -8,7 +8,7 @@
 <link rel="preload" as="image" href="devaru-s.jpg">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="2026-12-31 v1.10.1">
+<meta name="app-version" content="2026-12-31 v1.10.2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="The Path">
 <meta name="mobile-web-app-capable" content="yes">
@@ -415,6 +415,9 @@ function vDaily(){
   h+='<div class="datebar stk"><button class="sm" data-act="dnav" data-v="-1">‹</button><div class="d">'+esc(dlabel(d))+'</div><button class="sm" data-act="dnav" data-v="1">›</button></div>';
   var y=addD(S.today,-1),ys='';
   if(d===S.today){ys=D.mc[y]?'Yesterday: Mandala counted ✓':(D.mb[y]!==undefined?'Yesterday: Mandala was marked broken':'Yesterday: '+Object.keys(D.tick[y]||{}).filter(function(k){return D.tick[y][k]}).length+' items ticked');h+='<p class="chip">'+esc(ys)+'</p>'}
+  if(d===S.today){libList('remind','').forEach(function(l){
+    var m=/^run:(\d+)$/.exec(l.group||''),dn='';try{dn=localStorage.getItem('pt_rd_'+l.key)}catch(e){}
+    if(m&&runDays(S.D)>=+m[1]&&!dn)h+='<div class="warn"><b>'+esc(l.title)+'</b><p class="small">'+esc(l.body)+'</p><button class="sm" data-act="rdone" data-k="'+esc(l.key)+'">Got it</button></div>'})}
   if(d===S.today&&S.lm['plan-full']){
     var pn=new Date(),pm=pn.getHours()*60+pn.getMinutes(),tk=S.D.tick[S.today]||{},prac=!(tk.surya&&tk.yoga),ps=planStrip(S.sched||[],pm,prac);
     if(ps){h+='<div class="tile" data-act="open" data-k="plan-full"><b>Today\'s plan</b> <span class="muted">›</span>'+
@@ -673,6 +676,7 @@ document.addEventListener('click',function(e){
   if(act==='item'){S.overlay=null;S.month=null;S.nav.push({t:'item',k:k});return render()}
   if(act==='mnav'){var p=(S.month||S.today.slice(0,7)).split('-'),dt=new Date(+p[0],+p[1]-1+(+v),1,12);S.month=dt.getFullYear()+'-'+('0'+(dt.getMonth()+1)).slice(-2);return render()}
   if(act==='photo'){S.overlay='photo';return render()}
+  if(act==='rdone'){try{localStorage.setItem('pt_rd_'+k,'1')}catch(e){}return render()}
   if(act==='closeo'){S.overlay=null;S.pin.val='';S.pin.err='';return render()}
   if(act==='search'){S.overlay='search';S.qs='';return render()}
   if(act==='dnav'){var nd=addD(S.view,+v);if(nd<=S.today){S.view=nd;S.rsel={};S.rtext='';}return render()}
