@@ -8,7 +8,7 @@
 <link rel="preload" as="image" href="devaru-s.jpg">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="app-version" content="2026-12-30 v1.10">
+<meta name="app-version" content="2026-12-31 v1.10.1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="The Path">
 <meta name="mobile-web-app-capable" content="yes">
@@ -169,7 +169,11 @@ function derive(ev,items){
 }
 function runDays(D){
   var last='';Object.keys(D.mb).forEach(function(d){if(d>last)last=d});
-  return Object.keys(D.mc).filter(function(d){return d>last}).length;
+  var ds=Object.keys(D.mc).filter(function(d){return d>last}).sort(),run=0,prev='';
+  ds.forEach(function(d){run=(prev&&d===addD(prev,1))?run+1:1;prev=d});
+  var td=(typeof S!=='undefined'&&S.today)||'';
+  if(prev&&td&&prev<addD(td,-1))run=0;
+  return run;
 }
 function chainItems(items){return items.filter(function(i){return i.active&&i.chain})}
 function mCheck(D,items,d){
@@ -212,7 +216,7 @@ function treeState(D,today,lim,total){
   var rd=runDays(D);
   if(!days.length)return {n:0,seed:false,done:false,rd:0,wakeRun:0};
   var run=0,cd='';
-  days.forEach(function(d){if(D.mb[d]!==undefined&&!D.mc[d])run=0;else if(D.mc[d])run++;if(!cd&&run>=total)cd=d});
+  var pd='';days.forEach(function(d){if(pd&&d!==addD(pd,1))run=0;pd=d;if(D.mb[d]!==undefined&&!D.mc[d])run=0;else if(D.mc[d])run++;if(!cd&&run>=total)cd=d});
   if(!cd)return {n:rd,seed:false,done:false,rd:rd,wakeRun:0};
   var gap=0,seed=false,wr=0,y=addD(today,-1);
   for(var d=addD(cd,1);d<=y;d=addD(d,1)){
